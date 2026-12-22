@@ -1,4 +1,5 @@
 import { Check, Plus, X } from 'lucide-react';
+import type { FormEvent } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import type { AdminUser, EditableFormationFields } from '../../../types/admin';
 import { isValidHttpUrl } from '../../../utils/validation';
@@ -79,7 +80,7 @@ export function AdminFormationsSection({ user, storeVersion }: Props) {
     finally { setSaving(false); }
   }
 
-  async function create(event: React.FormEvent<HTMLFormElement>) {
+  async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!newForm.title.trim() || !newForm.category.trim() || newForm.durationMonths < 1) {
       setFeedback('Complète le titre, la catégorie et une durée valide.'); return;
