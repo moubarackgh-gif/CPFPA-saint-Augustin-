@@ -194,7 +194,7 @@ export function AdminLayout({
           {/* Bandeau permanent de transparence démonstration */}
           <div className="rounded-[var(--radius-md)] border border-[var(--color-accent-100)] bg-[var(--color-accent-50)] px-4 py-2.5 text-xs text-[var(--color-accent-700)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <span>
-              <strong>Connexion sécurisée active :</strong> accès par Supabase Auth (e-mail et mot de passe). Formations, carrousel, coordonnées, annonces, messages et journal sont reliés à Supabase. Les statistiques de fréquentation sont désormais lues depuis Supabase. Les inscriptions confirmées restent indisponibles tant que la plateforme externe n’est pas synchronisée.
+              <strong>Connexion sécurisée active :</strong> accès par Supabase Auth (e-mail et mot de passe). Formations, centres, FAQ, avantages, témoignages, carrousel, coordonnées, annonces, messages et journal sont reliés à Supabase. Les statistiques de fréquentation sont désormais lues depuis Supabase. Les inscriptions confirmées restent indisponibles tant que la plateforme externe n’est pas synchronisée.
             </span>
           </div>
 
