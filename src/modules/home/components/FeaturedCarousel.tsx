@@ -218,7 +218,7 @@ export function FeaturedCarousel({
       .filter((name): name is string => Boolean(name));
 
     return (
-      <article className="grid grid-cols-1 lg:grid-cols-[45%_55%] items-stretch bg-white lg:h-[460px]">
+      <article className="grid grid-cols-1 lg:grid-cols-[45%_55%] items-stretch bg-white lg:min-h-[420px]">
         {/* Zone d'informations à gauche sur ordinateur (45 %), sous l'image sur mobile */}
         <div className="order-2 lg:order-1 min-w-0 min-h-[310px] sm:min-h-[290px] lg:min-h-0 p-6 sm:p-8 lg:p-10 xl:p-11 flex flex-col justify-between gap-6 bg-white">
           <div className="space-y-4">
@@ -305,7 +305,7 @@ export function FeaturedCarousel({
         <SectionHeader
           kicker="Formations à la une"
           title="Explorez nos parcours phares"
-          description="Une formation présentée à la fois avec transition horizontale fluide. Faites glisser sur mobile ou utilisez les flèches et le clavier pour parcourir la sélection."
+          description="Découvrez une sélection de parcours et choisissez celui qui correspond à votre projet."
         />
 
         {/* Zone interactive : pause au survol, au focus ou au geste tactile */}
