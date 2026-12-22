@@ -90,6 +90,7 @@ export function AppRouter() {
             <Route path={APP_ROUTES.directeurGeneral} element={<AdministrationPage />} />
             {/* Compatibilité avec les anciens favoris */}
             <Route path="/administration" element={<Navigate to={APP_ROUTES.directeurGeneral} replace />} />
+            <Route path="/administrations" element={<Navigate to={APP_ROUTES.directeurGeneral} replace />} />
 
             {/* Site vitrine public */}
             <Route element={<SiteLayout />}>
