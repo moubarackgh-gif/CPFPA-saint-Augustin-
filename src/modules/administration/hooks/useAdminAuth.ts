@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { User } from '@supabase/supabase-js';
+import type { SupabaseAuthUser } from '../../../lib/supabaseClient';
 import { supabaseClient } from '../../../lib/supabaseClient';
 import type { AdminUser } from '../../../types/admin';
 
@@ -19,7 +19,7 @@ export interface AdminMfaChallenge {
   secret?: string;
 }
 
-function mapAdminUser(profile: AdminProfileRow, authUser: User): AdminUser {
+function mapAdminUser(profile: AdminProfileRow, authUser: SupabaseAuthUser): AdminUser {
   return {
     id: profile.user_id,
     fullName: profile.full_name,
