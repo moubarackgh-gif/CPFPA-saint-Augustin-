@@ -270,6 +270,57 @@ export async function saveAdminCarousel(
   await recordAudit(user, 'carrousel', 'Carrousel des formations', 'Ordre, visibilité et cadence enregistrés dans Supabase.');
 }
 
+export interface NewAdminFormation {
+  title: string;
+  category: string;
+  shortDescription: string;
+  fullDescription: string;
+  duration: string;
+  durationMonths: number;
+  tuitionLabel: string;
+  tuitionAmountXof: number;
+  availability: 'Ouverte' | 'Bientôt disponible' | 'Complet';
+}
+
+function slugify(value: string) {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70);
+}
+
+export async function createAdminFormation(input: NewAdminFormation, user: AdminUser) {
+  const categorySlug = slugify(input.category);
+  const titleSlug = slugify(input.title);
+  if (!categorySlug || !titleSlug) throw new Error('Le titre et la catégorie doivent être renseignés.');
+
+  const categories = await adminRequest<Array<{ id: string }>>('categories', { on_conflict: 'slug' }, {
+    method: 'POST',
+    headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+    body: JSON.stringify({ id: categorySlug, slug: categorySlug, label: input.category.trim() }),
+  });
+  const categoryId = categories[0]?.id ?? categorySlug;
+  const slug = `${titleSlug}-${Date.now().toString(36)}`;
+  const id = slug;
+
+  await adminRequest('formations', {}, {
+    method: 'POST',
+    headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({
+      id, slug, title: input.title.trim(), category_id: categoryId,
+      short_description: input.shortDescription.trim(),
+      full_description: input.fullDescription.trim(),
+      duration: input.duration.trim(), duration_months: input.durationMonths,
+      tuition_label: input.tuitionLabel.trim(), tuition_amount_xof: input.tuitionAmountXof,
+      next_session_date: '', registration_deadline: '',
+      availability: input.availability, registration_url: null,
+      image_url: '', image_alt: '', admission_requirements: [], objectives: [],
+      schedule_summary: '', certification_label: '',
+      is_published: false, updated_by: user.id,
+    }),
+  });
+  await recordAudit(user, 'brouillon', input.title, 'Nouvelle fiche de formation créée en brouillon non publiée.');
+  return id;
+}
+
 export async function listAdminAuditLogs() {
   return adminRequest<Array<{
     id: string; actor_name: string; actor_email: string; target: string;
