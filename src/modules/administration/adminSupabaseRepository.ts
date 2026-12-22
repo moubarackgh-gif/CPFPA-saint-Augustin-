@@ -255,15 +255,18 @@ export async function saveAdminCarousel(
       body: JSON.stringify(items),
     });
   }
-  await saveAdminSettings({
-    phone: (await getAdminSettings()).phone,
-    whatsapp: (await getAdminSettings()).whatsapp,
-    email: (await getAdminSettings()).email,
-    address: (await getAdminSettings()).address,
-    opening_hours: (await getAdminSettings()).opening_hours,
-    general_registration_url: (await getAdminSettings()).general_registration_url,
-    carousel_interval_seconds: Math.min(5, Math.max(1, intervalSeconds)),
-  }, user);
+  const current = await getAdminSettings();
+  await adminRequest('site_settings', { on_conflict: 'id' }, {
+    method: 'POST',
+    headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({
+      ...current,
+      id: 'default',
+      carousel_interval_seconds: Math.min(5, Math.max(1, intervalSeconds)),
+      updated_by: user.id,
+      updated_at: new Date().toISOString(),
+    }),
+  });
   await recordAudit(user, 'carrousel', 'Carrousel des formations', 'Ordre, visibilité et cadence enregistrés dans Supabase.');
 }
 
