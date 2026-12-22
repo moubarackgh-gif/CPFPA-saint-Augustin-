@@ -1,0 +1,279 @@
+import { appConfig } from '../../app/config';
+import { supabaseClient } from '../../lib/supabaseClient';
+import type { AdminUser, AuditActionType, EditableFormationFields } from '../../types/admin';
+
+export interface AdminFormationRow {
+  id: string;
+  slug: string;
+  title: string;
+  category_label: string;
+  short_description: string;
+  duration: string;
+  tuition_label: string;
+  next_session_date: string;
+  registration_deadline: string;
+  availability: string;
+  registration_url: string | null;
+  is_published: boolean;
+  draft_payload: Partial<EditableFormationFields> | null;
+}
+
+export interface AdminAnnouncementRow {
+  id: string;
+  kind: string;
+  title: string;
+  summary: string;
+  publish_date: string;
+  end_date: string | null;
+  status: 'brouillon' | 'publie';
+  related_path: string | null;
+  related_label: string | null;
+}
+
+export interface AdminContactRow {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  subject: string;
+  message: string;
+  status: string;
+  created_at: string;
+}
+
+export interface AdminSettingsRow {
+  id: string;
+  phone: string;
+  whatsapp: string;
+  email: string;
+  address: string;
+  opening_hours: string;
+  general_registration_url: string;
+  carousel_interval_seconds: number;
+  external_api_connected: boolean;
+}
+
+export interface AdminCarouselRow {
+  formation_id: string;
+  is_enabled: boolean;
+  display_order: number;
+  formations?: { title: string; is_published: boolean } | null;
+}
+
+function endpoint(table: string, query: Record<string, string> = {}) {
+  if (!appConfig.supabaseUrl || !appConfig.supabaseAnonKey) {
+    throw new Error('La connexion Supabase n’est pas configurée.');
+  }
+  const url = new URL(`/rest/v1/${table}`, appConfig.supabaseUrl);
+  Object.entries(query).forEach(([key, value]) => url.searchParams.set(key, value));
+  return url;
+}
+
+async function adminRequest<T>(
+  table: string,
+  query: Record<string, string> = {},
+  init: RequestInit = {},
+): Promise<T> {
+  if (!supabaseClient) throw new Error('La connexion Supabase est indisponible.');
+  const { data, error } = await supabaseClient.auth.getSession();
+  if (error || !data.session?.access_token) throw new Error('Session administrateur expirée. Reconnecte-toi.');
+
+  const response = await fetch(endpoint(table, query), {
+    ...init,
+    headers: {
+      apikey: appConfig.supabaseAnonKey!,
+      Authorization: `Bearer ${data.session.access_token}`,
+      'Content-Type': 'application/json',
+      ...(init.headers ?? {}),
+    },
+  });
+
+  if (!response.ok) {
+    const detail = await response.text().catch(() => '');
+    throw new Error(`Enregistrement refusé (${response.status}) : ${detail.slice(0, 180)}`);
+  }
+  if (response.status === 204) return undefined as T;
+  const raw = await response.text();
+  return (raw ? JSON.parse(raw) : undefined) as T;
+}
+
+async function recordAudit(
+  user: AdminUser,
+  actionType: AuditActionType,
+  target: string,
+  summary: string,
+) {
+  await adminRequest('audit_logs', {}, {
+    method: 'POST',
+    headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({
+      actor_user_id: user.id,
+      actor_name: user.fullName,
+      actor_email: user.email,
+      target,
+      action_type: actionType,
+      summary,
+    }),
+  });
+}
+
+export async function listAdminFormations(): Promise<AdminFormationRow[]> {
+  return adminRequest('formations', {
+    select: 'id,slug,title,short_description,duration,tuition_label,next_session_date,registration_deadline,availability,registration_url,is_published,draft_payload,categories(label)',
+    order: 'title.asc',
+  }).then((rows: any[]) => rows.map((row) => ({
+    ...row,
+    category_label: row.categories?.label ?? 'Formation',
+  })));
+}
+
+export async function saveFormationDraft(
+  id: string,
+  title: string,
+  fields: EditableFormationFields,
+  user: AdminUser,
+) {
+  await adminRequest('formations', { id: `eq.${id}` }, {
+    method: 'PATCH',
+    headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({ draft_payload: fields, updated_by: user.id }),
+  });
+  await recordAudit(user, 'brouillon', title, 'Brouillon de formation enregistré dans Supabase.');
+}
+
+export async function publishFormation(
+  id: string,
+  title: string,
+  fields: EditableFormationFields,
+  user: AdminUser,
+) {
+  await adminRequest('formations', { id: `eq.${id}` }, {
+    method: 'PATCH',
+    headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({
+      short_description: fields.shortDescription,
+      duration: fields.duration,
+      tuition_label: fields.tuitionLabel,
+      next_session_date: fields.nextSessionDate,
+      registration_deadline: fields.registrationDeadline,
+      availability: fields.availability,
+      registration_url: fields.registrationUrl || null,
+      draft_payload: null,
+      updated_by: user.id,
+      updated_at: new Date().toISOString(),
+    }),
+  });
+  await recordAudit(user, 'publication', title, 'Modifications de formation publiées dans Supabase.');
+}
+
+export async function listAdminAnnouncements(): Promise<AdminAnnouncementRow[]> {
+  return adminRequest('announcements', {
+    select: 'id,kind,title,summary,publish_date,end_date,status,related_path,related_label',
+    order: 'publish_date.desc',
+  });
+}
+
+export async function saveAdminAnnouncement(
+  announcement: Omit<AdminAnnouncementRow, 'id'> & { id?: string },
+  user: AdminUser,
+) {
+  const payload = { ...announcement, created_by: user.id, updated_at: new Date().toISOString() };
+  if (announcement.id) {
+    await adminRequest('announcements', { id: `eq.${announcement.id}` }, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify(payload),
+    });
+  } else {
+    const { id: _ignored, ...insert } = payload as typeof payload & { id?: string };
+    await adminRequest('announcements', {}, {
+      method: 'POST',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify(insert),
+    });
+  }
+  await recordAudit(user, 'annonce', announcement.title, 'Annonce enregistrée dans Supabase.');
+}
+
+export async function listAdminContacts(): Promise<AdminContactRow[]> {
+  return adminRequest('contact_messages', {
+    select: 'id,full_name,email,phone,subject,message,status,created_at',
+    order: 'created_at.desc',
+  });
+}
+
+export async function updateAdminContactStatus(id: string, status: string, user: AdminUser) {
+  await adminRequest('contact_messages', { id: `eq.${id}` }, {
+    method: 'PATCH',
+    headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({ status }),
+  });
+  await recordAudit(user, 'coordonnees', `Message ${id.slice(0, 8)}`, `Statut du message modifié : ${status}.`);
+}
+
+export async function getAdminSettings(): Promise<AdminSettingsRow> {
+  const rows = await adminRequest<AdminSettingsRow[]>('site_settings', {
+    select: 'id,phone,whatsapp,email,address,opening_hours,general_registration_url,carousel_interval_seconds,external_api_connected',
+    id: 'eq.default',
+    limit: '1',
+  });
+  return rows[0] ?? {
+    id: 'default', phone: '', whatsapp: '', email: '', address: '',
+    opening_hours: '', general_registration_url: '',
+    carousel_interval_seconds: 3, external_api_connected: false,
+  };
+}
+
+export async function saveAdminSettings(
+  settings: Omit<AdminSettingsRow, 'id' | 'external_api_connected'>,
+  user: AdminUser,
+) {
+  await adminRequest('site_settings', { on_conflict: 'id' }, {
+    method: 'POST',
+    headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({ id: 'default', ...settings, updated_by: user.id, updated_at: new Date().toISOString() }),
+  });
+  await recordAudit(user, 'coordonnees', 'Paramètres du site', 'Coordonnées et réglages généraux enregistrés dans Supabase.');
+}
+
+export async function listAdminCarousel(): Promise<AdminCarouselRow[]> {
+  return adminRequest('featured_formations', {
+    select: 'formation_id,is_enabled,display_order,formations(title,is_published)',
+    order: 'display_order.asc',
+  });
+}
+
+export async function saveAdminCarousel(
+  items: Array<{ formation_id: string; is_enabled: boolean; display_order: number }>,
+  intervalSeconds: number,
+  user: AdminUser,
+) {
+  if (items.length) {
+    await adminRequest('featured_formations', { on_conflict: 'formation_id' }, {
+      method: 'POST',
+      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify(items),
+    });
+  }
+  await saveAdminSettings({
+    phone: (await getAdminSettings()).phone,
+    whatsapp: (await getAdminSettings()).whatsapp,
+    email: (await getAdminSettings()).email,
+    address: (await getAdminSettings()).address,
+    opening_hours: (await getAdminSettings()).opening_hours,
+    general_registration_url: (await getAdminSettings()).general_registration_url,
+    carousel_interval_seconds: Math.min(5, Math.max(1, intervalSeconds)),
+  }, user);
+  await recordAudit(user, 'carrousel', 'Carrousel des formations', 'Ordre, visibilité et cadence enregistrés dans Supabase.');
+}
+
+export async function listAdminAuditLogs() {
+  return adminRequest<Array<{
+    id: string; actor_name: string; actor_email: string; target: string;
+    action_type: string; summary: string; created_at: string;
+  }>>('audit_logs', {
+    select: 'id,actor_name,actor_email,target,action_type,summary,created_at',
+    order: 'created_at.desc',
+    limit: '250',
+  });
+}
