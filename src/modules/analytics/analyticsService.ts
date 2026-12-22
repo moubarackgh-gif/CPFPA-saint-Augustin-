@@ -1,4 +1,5 @@
 import { appConfig } from '../../app/config';
+import { supabaseClient } from '../../lib/supabaseClient';
 import { getDemoStore, recordDemoAnalyticsEvent } from '../../repositories/demo/demoStore';
 import type {
   AdminDashboardSnapshot,
@@ -11,6 +12,49 @@ import type {
 } from '../../types/admin';
 import type { AnalyticsEvent, AnalyticsEventName } from './types';
 
+async function persistAnalyticsEvent(event: AnalyticsEvent) {
+  if (!appConfig.analyticsEnabled || !appConfig.supabaseUrl || !appConfig.supabaseAnonKey) return;
+  const kindMap: Partial<Record<AnalyticsEventName, string>> = {
+    page_view: 'page_view',
+    formation_view: 'formation_view',
+    registration_intent: 'registration_click',
+    whatsapp_click: 'whatsapp_click',
+    email_click: 'email_click',
+  };
+  const kind = kindMap[event.name];
+  if (!kind) return;
+  const path = typeof event.payload?.path === 'string'
+    ? event.payload.path.slice(0, 500)
+    : event.name === 'formation_view' && typeof event.payload?.slug === 'string'
+      ? `/formations/${event.payload.slug.slice(0, 160)}`
+      : '/';
+  if (path.startsWith('/administration') || path.startsWith('/directeurgénéral') || path.startsWith('/inscription-demo')) return;
+  const ua = typeof navigator === 'undefined' ? '' : navigator.userAgent;
+  const device_kind = /tablet|ipad/i.test(ua) ? 'Tablette' : /mobile|android|iphone/i.test(ua) ? 'Mobile' : 'Ordinateur';
+  try {
+    await fetch(new URL('/rest/v1/analytics_events', appConfig.supabaseUrl), {
+      method: 'POST',
+      headers: {
+        apikey: appConfig.supabaseAnonKey,
+        Authorization: `Bearer ${appConfig.supabaseAnonKey}`,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal',
+      },
+      body: JSON.stringify({
+        kind,
+        path,
+        formation_slug: typeof event.payload?.slug === 'string' ? event.payload.slug.slice(0, 160) : null,
+        device_kind,
+        approx_region: null,
+        occurred_at: event.timestamp,
+      }),
+      keepalive: true,
+    });
+  } catch {
+    // La collecte analytique reste non bloquante pour le site public.
+  }
+}
+
 export function trackEvent(
   name: AnalyticsEventName,
   payload?: Record<string, string | number | boolean>,
@@ -21,10 +65,12 @@ export function trackEvent(
     timestamp: new Date().toISOString(),
   };
 
+  void persistAnalyticsEvent(event);
+
   try {
     if (name === 'page_view' && typeof payload?.path === 'string') {
       // Évite de polluer les stats publiques lors de la navigation dans le back-office
-      if (!payload.path.startsWith('/administration') && !payload.path.startsWith('/inscription-demo')) {
+      if (!payload.path.startsWith('/administration') && !payload.path.startsWith('/directeurgénéral') && !payload.path.startsWith('/inscription-demo')) {
         recordDemoAnalyticsEvent({
           kind: 'page_view',
           path: payload.path,
@@ -321,6 +367,6 @@ export function computeDashboardSnapshot(
     deviceBreakdown: buildBreakdown(currentEvents, 'device'),
     regionBreakdown: buildBreakdown(currentEvents, 'region').slice(0, 6),
     trendSeries: buildTrendSeries(currentEvents, period, now),
-    isDemoData: true,
+    isDemoData: customEvents === undefined,
   };
 }
