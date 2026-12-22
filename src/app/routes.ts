@@ -8,7 +8,7 @@ export const APP_ROUTES = {
   centreDetail: (slug: string) => `/centres/${slug}`,
   institution: '/etablissement',
   contact: '/contact',
-  administration: '/administration',
+  directeurGeneral: '/directeurgénéral',
   registrationDemo: '/inscription-demo',
 } as const;
 
