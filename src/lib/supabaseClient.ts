@@ -216,7 +216,7 @@ function createSupabaseRestClient(url: string, publishableKey: string) {
               access_token: data.access_token,
               refresh_token: data.refresh_token,
               expires_at: data.expires_at ?? Math.floor(Date.now() / 1000) + (data.expires_in ?? 3600),
-              user: data.user ?? readStoredSession()?.user,
+              user: data.user ?? readStoredSession()?.user ?? { id: '' },
             });
           }
           return { data, error: null };
