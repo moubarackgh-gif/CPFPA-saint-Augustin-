@@ -12,9 +12,30 @@ interface AdminProfileRow {
   last_login_at: string | null;
 }
 
+export interface AdminMfaChallenge {
+  mode: 'enroll' | 'challenge';
+  factorId: string;
+  qrCode?: string;
+  secret?: string;
+}
+
+function mapAdminUser(profile: AdminProfileRow, authUser: User): AdminUser {
+  return {
+    id: profile.user_id,
+    fullName: profile.full_name,
+    email: profile.email,
+    role: profile.role,
+    roleLabel: profile.role === 'directeur_general' ? 'Directeur général' : 'Éditeur autorisé',
+    mode: 'supabase',
+    lastLoginAt: profile.last_login_at ?? authUser.last_sign_in_at ?? new Date().toISOString(),
+  };
+}
+
 export function useAdminAuth() {
   const [authUser, setAuthUser] = useState<User | null>(null);
   const [user, setUser] = useState<AdminUser | null>(null);
+  const [pendingProfile, setPendingProfile] = useState<AdminProfileRow | null>(null);
+  const [mfaChallenge, setMfaChallenge] = useState<AdminMfaChallenge | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,6 +50,8 @@ export function useAdminAuth() {
       setAuthUser(session?.user ?? null);
       if (!session) {
         setUser(null);
+        setPendingProfile(null);
+        setMfaChallenge(null);
         setLoading(false);
       }
     });
@@ -85,15 +108,62 @@ export function useAdminAuth() {
         return;
       }
 
-      setUser({
-        id: profile.user_id,
-        fullName: profile.full_name,
-        email: profile.email,
-        role: profile.role,
-        roleLabel: profile.role === 'directeur_general' ? 'Directeur général' : 'Éditeur autorisé',
-        mode: 'supabase',
-        lastLoginAt: profile.last_login_at ?? authUser.last_sign_in_at ?? new Date().toISOString(),
-      });
+      setPendingProfile(profile);
+      const { data: assurance, error: assuranceError } =
+        await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
+
+      if (!active) return;
+      if (assuranceError) {
+        setError('Impossible de vérifier la double authentification.');
+        setLoading(false);
+        return;
+      }
+
+      if (assurance.currentLevel !== 'aal2') {
+        const { data: factors, error: factorsError } = await supabaseClient.auth.mfa.listFactors();
+        if (!active) return;
+        if (factorsError) {
+          setError('Impossible de vérifier les facteurs de sécurité du compte.');
+          setLoading(false);
+          return;
+        }
+
+        const verifiedFactor = factors.totp.find((factor) => factor.status === 'verified');
+        if (verifiedFactor) {
+          setMfaChallenge({ mode: 'challenge', factorId: verifiedFactor.id });
+          setLoading(false);
+          return;
+        }
+
+        const pendingFactors = factors.totp.filter((factor) => factor.status !== 'verified');
+        for (const factor of pendingFactors) {
+          await supabaseClient.auth.mfa.unenroll({ factorId: factor.id });
+        }
+
+        const { data: enrolled, error: enrollError } = await supabaseClient.auth.mfa.enroll({
+          factorType: 'totp',
+          friendlyName: 'CPFPA — Administrateur',
+        });
+
+        if (!active) return;
+        if (enrollError) {
+          setError('La préparation de la double authentification a échoué. Réessaie.');
+          setLoading(false);
+          return;
+        }
+
+        setMfaChallenge({
+          mode: 'enroll',
+          factorId: enrolled.id,
+          qrCode: enrolled.totp.qr_code,
+          secret: enrolled.totp.secret,
+        });
+        setLoading(false);
+        return;
+      }
+
+      setMfaChallenge(null);
+      setUser(mapAdminUser(profile, authUser));
       setLoading(false);
     }
 
@@ -120,13 +190,53 @@ export function useAdminAuth() {
     }
   }, []);
 
+  const verifyMfa = useCallback(async (code: string) => {
+    if (!supabaseClient || !mfaChallenge) return;
+    setLoading(true);
+    setError(null);
+
+    const { data: challenge, error: challengeError } = await supabaseClient.auth.mfa.challenge({
+      factorId: mfaChallenge.factorId,
+    });
+    if (challengeError) {
+      setError('Impossible de préparer la vérification. Réessaie.');
+      setLoading(false);
+      return;
+    }
+
+    const { error: verifyError } = await supabaseClient.auth.mfa.verify({
+      factorId: mfaChallenge.factorId,
+      challengeId: challenge.id,
+      code: code.trim(),
+    });
+    if (verifyError) {
+      setError('Code de sécurité incorrect ou expiré. Vérifie ton application puis réessaie.');
+      setLoading(false);
+      return;
+    }
+
+    const { data: assurance, error: assuranceError } =
+      await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (assuranceError || assurance.currentLevel !== 'aal2' || !pendingProfile || !authUser) {
+      setError('La double authentification n’a pas pu être confirmée. Recommence la vérification.');
+      setLoading(false);
+      return;
+    }
+
+    setMfaChallenge(null);
+    setUser(mapAdminUser(pendingProfile, authUser));
+    setLoading(false);
+  }, [authUser, mfaChallenge, pendingProfile]);
+
   const signOut = useCallback(async () => {
     if (supabaseClient) await supabaseClient.auth.signOut();
     setAuthUser(null);
     setUser(null);
+    setPendingProfile(null);
+    setMfaChallenge(null);
     setError(null);
     setLoading(false);
   }, []);
 
-  return { user, loading, error, signIn, signOut };
+  return { user, loading, error, signIn, signOut, mfaChallenge, verifyMfa };
 }
