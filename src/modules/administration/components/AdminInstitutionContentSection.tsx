@@ -191,6 +191,7 @@ export function AdminInstitutionContentSection({kind,user,storeVersion}:Props) {
     event.preventDefault();setSaving(true);setError(null);setFeedback(null);
     try {
       const payload=toPayload(form,config);
+      payload.is_published=Boolean(form.is_published);
       const id=String(payload.id??'').trim();
       if(!id) throw new Error('Un identifiant technique est obligatoire.');
       if(kind==='centres') {
