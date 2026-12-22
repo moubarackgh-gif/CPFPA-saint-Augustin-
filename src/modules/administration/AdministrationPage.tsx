@@ -10,6 +10,7 @@ import { AdminFormationsSection } from './components/AdminFormationsSection';
 import { AdminLayout } from './components/AdminLayout';
 import type { AdminSectionId } from './components/AdminLayout';
 import { AdminLoginGate } from './components/AdminLoginGate';
+import { AdminMfaGate } from './components/AdminMfaGate';
 import { AdminRegistrationLinksSection } from './components/AdminRegistrationLinksSection';
 import { AdminSettingsSection } from './components/AdminSettingsSection';
 import { AdminStatisticsSection } from './components/AdminStatisticsSection';
@@ -22,11 +23,23 @@ export function AdministrationPage() {
     noIndex: true,
   });
 
-  const { user, loading, error, signIn, signOut } = useAdminAuth();
+  const { user, loading, error, signIn, signOut, mfaChallenge, verifyMfa } = useAdminAuth();
   const [activeSection, setActiveSection] = useState<AdminSectionId>('dashboard');
   const [storeVersion, setStoreVersion] = useState(0);
 
   useEffect(() => subscribeDemoStore(() => setStoreVersion((v) => v + 1)), []);
+
+  if (mfaChallenge) {
+    return (
+      <AdminMfaGate
+        challenge={mfaChallenge}
+        loading={loading}
+        error={error}
+        onVerify={verifyMfa}
+        onCancel={() => void signOut()}
+      />
+    );
+  }
 
   if (loading && !user) {
     return (
@@ -51,30 +64,14 @@ export function AdministrationPage() {
       }}
     >
       {activeSection === 'dashboard' && (
-        <AdminDashboardSection
-          user={user}
-          storeVersion={storeVersion}
-          onNavigateStatistics={() => setActiveSection('statistics')}
-        />
+        <AdminDashboardSection user={user} storeVersion={storeVersion} onNavigateStatistics={() => setActiveSection('statistics')} />
       )}
-      {activeSection === 'statistics' && (
-        <AdminStatisticsSection user={user} storeVersion={storeVersion} />
-      )}
-      {activeSection === 'formations' && (
-        <AdminFormationsSection user={user} storeVersion={storeVersion} />
-      )}
-      {activeSection === 'carousel' && (
-        <AdminCarouselSection user={user} storeVersion={storeVersion} />
-      )}
-      {activeSection === 'contacts' && (
-        <AdminContactsSection user={user} storeVersion={storeVersion} />
-      )}
-      {activeSection === 'announcements' && (
-        <AdminAnnouncementsSection user={user} storeVersion={storeVersion} />
-      )}
-      {activeSection === 'registration_links' && (
-        <AdminRegistrationLinksSection user={user} storeVersion={storeVersion} />
-      )}
+      {activeSection === 'statistics' && <AdminStatisticsSection user={user} storeVersion={storeVersion} />}
+      {activeSection === 'formations' && <AdminFormationsSection user={user} storeVersion={storeVersion} />}
+      {activeSection === 'carousel' && <AdminCarouselSection user={user} storeVersion={storeVersion} />}
+      {activeSection === 'contacts' && <AdminContactsSection user={user} storeVersion={storeVersion} />}
+      {activeSection === 'announcements' && <AdminAnnouncementsSection user={user} storeVersion={storeVersion} />}
+      {activeSection === 'registration_links' && <AdminRegistrationLinksSection user={user} storeVersion={storeVersion} />}
       {activeSection === 'history' && <AdminAuditHistorySection storeVersion={storeVersion} />}
       {activeSection === 'settings' && <AdminSettingsSection user={user} />}
     </AdminLayout>
