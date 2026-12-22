@@ -140,6 +140,20 @@ async function saveRow(kind: ContentKind, id: string | null, payload: Record<str
   });
   if(!audit.ok) throw new Error('Le contenu est enregistré, mais le journal de suivi n’a pas pu être mis à jour.');
 }
+async function deleteRow(kind: ContentKind, id: string, user: AdminUser) {
+  if (!supabaseClient || !appConfig.supabaseUrl || !appConfig.supabaseAnonKey) throw new Error('Connexion Supabase indisponible.');
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error || !data.session?.access_token) throw new Error('Session expirée. Reconnecte-toi.');
+  const url=new URL(`/rest/v1/${kind}`,appConfig.supabaseUrl);
+  url.searchParams.set('id',`eq.${id}`);
+  const response=await fetch(url,{method:'DELETE',headers:{apikey:appConfig.supabaseAnonKey,Authorization:`Bearer ${data.session.access_token}`,Prefer:'return=minimal'}});
+  if(!response.ok) throw new Error(`Suppression refusée (${response.status}).`);
+  await fetch(new URL('/rest/v1/audit_logs',appConfig.supabaseUrl),{
+    method:'POST',
+    headers:{apikey:appConfig.supabaseAnonKey,Authorization:`Bearer ${data.session.access_token}`,'Content-Type':'application/json',Prefer:'return=minimal'},
+    body:JSON.stringify({actor_user_id:user.id,actor_name:user.fullName,actor_email:user.email,target:kind,action_type:'annulation',summary:`Suppression d’un contenu institutionnel (${kind}, identifiant ${id}).`}),
+  });
+}
 async function setPublished(kind: ContentKind, id: string, published: boolean, user: AdminUser) {
   const row=await requestRows(kind).then((rows)=>rows.find((item)=>item.id===id));
   if(!row) throw new Error('Contenu introuvable.');
@@ -208,6 +222,14 @@ export function AdminInstitutionContentSection({kind,user,storeVersion}:Props) {
     finally {setSaving(false);}
   }
 
+  async function removeItem(row:Row) {
+    if(!window.confirm('Supprimer définitivement cet élément ? Cette action est irréversible.')) return;
+    setSaving(true);setError(null);setFeedback(null);
+    try {await deleteRow(kind,row.id,user);await refresh(null);setCreating(false);setFeedback('Élément supprimé définitivement.');}
+    catch(reason){setError(reason instanceof Error?reason.message:'Suppression impossible.');}
+    finally{setSaving(false);}
+  }
+
   async function togglePublication(row:Row) {
     setSaving(true);setError(null);setFeedback(null);
     try {await setPublished(kind,row.id,!row.is_published,user);await refresh(row.id);setFeedback(row.is_published?'Contenu retiré du site public.':'Contenu publié.');}
@@ -245,7 +267,7 @@ export function AdminInstitutionContentSection({kind,user,storeVersion}:Props) {
           </div>
           <label className="flex items-center gap-3 text-sm border-t pt-4"><input type="checkbox" checked={Boolean(form.is_published)} onChange={(e)=>update('is_published',e.target.checked)}/><span>Publier cet élément (il sera visible lorsque les données officielles seront activées)</span></label>
           {kind==='testimonials'&&<p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded p-3">La publication d’un témoignage est bloquée sans confirmation explicite du consentement de la personne concernée.</p>}
-          <div className="flex flex-wrap gap-2"><button type="submit" disabled={saving} className="min-h-[40px] px-4 rounded bg-[var(--color-accent-600)] text-white text-sm font-semibold">{saving?'Enregistrement…':'Enregistrer'}</button>{selected&&<button type="button" disabled={saving} onClick={()=>void togglePublication(selected)} className="min-h-[40px] px-4 rounded border text-sm">{selected.is_published?'Retirer du site':'Publier'}</button>}<button type="button" disabled={saving} onClick={()=>{setCreating(false);setSelectedId(null);setForm({});}} className="min-h-[40px] px-4 rounded border text-sm">Fermer</button></div>
+          <div className="flex flex-wrap gap-2"><button type="submit" disabled={saving} className="min-h-[40px] px-4 rounded bg-[var(--color-accent-600)] text-white text-sm font-semibold">{saving?'Enregistrement…':'Enregistrer'}</button>{selected&&<button type="button" disabled={saving} onClick={()=>void togglePublication(selected)} className="min-h-[40px] px-4 rounded border text-sm">{selected.is_published?'Retirer du site':'Publier'}</button>}<button type="button" disabled={saving} onClick={()=>void removeItem(selected)} className="min-h-[40px] px-4 rounded border border-red-200 text-red-700 text-sm">Supprimer définitivement</button><button type="button" disabled={saving} onClick={()=>{setCreating(false);setSelectedId(null);setForm({});}} className="min-h-[40px] px-4 rounded border text-sm">Fermer</button></div>
         </form>}
       </div>
     </div>}
