@@ -183,7 +183,7 @@ export function AdminLayout({
           {/* Bandeau permanent de transparence démonstration */}
           <div className="rounded-[var(--radius-md)] border border-[var(--color-accent-100)] bg-[var(--color-accent-50)] px-4 py-2.5 text-xs text-[var(--color-accent-700)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <span>
-              <strong>Mode démonstration actif :</strong> les statistiques, modifications et l’historique sont conservés localement dans votre navigateur. Aucune donnée réelle n’est modifiée.
+              <strong>Connexion sécurisée active :</strong> l’accès est vérifié par Supabase Auth et double authentification. Les écrans de gestion, statistiques et historique sont encore en mode démonstration local ; leurs modifications ne sont pas encore enregistrées dans les tables de production.
             </span>
           </div>
 
