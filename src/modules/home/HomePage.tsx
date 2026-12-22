@@ -132,11 +132,11 @@ export function HomePage() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
             {[
               { label: 'Auto-école', category: 'Auto-école', description: 'Conduite et autonomie' },
-              { label: 'Délégué médical', category: 'Formation professionnelle', description: 'Parcours professionnel' },
+              { label: 'Délégué médical', category: 'Formation professionnelle', description: 'Parcours professionnel', search: 'Délégué médical' },
               { label: 'Parascolaire', category: 'Parascolaire', description: 'Soutien et méthode' },
-              { label: 'Pré-formation', category: 'Pré-formation', description: 'Préparer la suite' },
+              { label: 'Pré-formation', category: 'Préformation', description: 'Préparer la suite' },
             ].filter(item => data.formations.some(f => f.category === item.category)).map(item => (
-              <Link key={item.label} to={APP_ROUTES.formations + '?categorie=' + encodeURIComponent(item.category)}
+              <Link key={item.label} to={APP_ROUTES.formations + '?categorie=' + encodeURIComponent(item.category) + ('search' in item ? '&q=' + encodeURIComponent(item.search ?? '') : '')}
                 className="group flex flex-col justify-between gap-2 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-page)] p-4 md:p-5 hover:border-[var(--color-brand-700)] hover:bg-[var(--color-brand-50)] transition-colors">
                 <span className="font-display font-bold text-[var(--color-brand-950)]">{item.label}</span>
                 <span className="text-sm text-[var(--color-text-secondary)]">{item.description}</span>
