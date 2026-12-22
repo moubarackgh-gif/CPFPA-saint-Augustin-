@@ -8,6 +8,7 @@ import {
   LogOut,
   Megaphone,
   Menu,
+  Mail,
   Phone,
   Settings,
   SlidersHorizontal,
@@ -26,6 +27,7 @@ export type AdminSectionId =
   | 'formations'
   | 'carousel'
   | 'contacts'
+  | 'messages'
   | 'announcements'
   | 'registration_links'
   | 'history'
@@ -41,6 +43,7 @@ export const ADMIN_NAV_ITEMS: Array<{
   { id: 'formations', label: 'Formations', icon: BookOpen },
   { id: 'carousel', label: 'Formations à la une', icon: SlidersHorizontal },
   { id: 'contacts', label: 'Coordonnées', icon: Phone },
+  { id: 'messages', label: 'Messages reçus', icon: Mail },
   { id: 'announcements', label: 'Annonces', icon: Megaphone },
   { id: 'registration_links', label: "Liens d'inscription", icon: Link2 },
   { id: 'history', label: 'Historique', icon: History },
@@ -183,7 +186,7 @@ export function AdminLayout({
           {/* Bandeau permanent de transparence démonstration */}
           <div className="rounded-[var(--radius-md)] border border-[var(--color-accent-100)] bg-[var(--color-accent-50)] px-4 py-2.5 text-xs text-[var(--color-accent-700)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <span>
-              <strong>Connexion sécurisée active :</strong> l’accès est vérifié par Supabase Auth et double authentification. Les écrans de gestion, statistiques et historique sont encore en mode démonstration local ; leurs modifications ne sont pas encore enregistrées dans les tables de production.
+              <strong>Connexion sécurisée active :</strong> accès par Supabase Auth (e-mail et mot de passe). Formations, carrousel, coordonnées, annonces, messages et journal sont reliés à Supabase. Les statistiques et certains écrans restent en démonstration tant que leurs sources réelles ne sont pas activées.
             </span>
           </div>
 
