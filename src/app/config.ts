@@ -15,9 +15,9 @@ const appEnv: AppEnvironment =
 
 const rawInterval = Number(import.meta.env.VITE_CAROUSEL_INTERVAL_SECONDS);
 const clampedInterval =
-  Number.isFinite(rawInterval) && rawInterval >= 15 && rawInterval <= 20
+  Number.isFinite(rawInterval) && rawInterval >= 1 && rawInterval <= 5
     ? rawInterval
-    : 15;
+    : 3;
 
 const rawDataSource = (import.meta.env.VITE_DATA_SOURCE ?? '').trim();
 const dataSource: DataSourceMode =
@@ -32,7 +32,7 @@ export const appConfig: AppRuntimeConfig = {
   dataSource,
   showTestimonialsSection: import.meta.env.VITE_SHOW_TESTIMONIALS !== 'false',
   carouselDefaultIntervalSeconds: clampedInterval,
-  carouselMaxIntervalSeconds: 20,
+  carouselMaxIntervalSeconds: 5,
   externalRegistrationEnabled: externalUrl.length > 0,
   externalRegistrationBaseUrl:
     externalUrl || 'https://inscription-demo.horizon-formation.example',
