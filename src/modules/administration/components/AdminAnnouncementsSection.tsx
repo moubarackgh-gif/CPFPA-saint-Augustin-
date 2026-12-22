@@ -1,268 +1,105 @@
 import { Check, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { getDemoStore, saveAnnouncement } from '../../../repositories/demo/demoStore';
-import type { AdminUser, ManagedAnnouncement } from '../../../types/admin';
+import type { AdminUser } from '../../../types/admin';
 import type { AnnouncementKind } from '../../../types/domain';
 import { Button } from '../../../components/ui/Button';
+import { listAdminAnnouncements, saveAdminAnnouncement, type AdminAnnouncementRow } from '../adminSupabaseRepository';
 
-interface AdminAnnouncementsSectionProps {
-  user: AdminUser;
-  storeVersion: number;
-}
-
+interface Props { user: AdminUser; storeVersion: number; }
 const KINDS: AnnouncementKind[] = ['Inscriptions', 'Rentrée', 'Échéance', 'Événement'];
 
-export function AdminAnnouncementsSection({ user, storeVersion }: AdminAnnouncementsSectionProps) {
+export function AdminAnnouncementsSection({ user, storeVersion }: Props) {
   void storeVersion;
-  const announcements = getDemoStore().announcements;
-
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [isNew, setIsNew] = useState(false);
-
+  const [items, setItems] = useState<AdminAnnouncementRow[]>([]);
+  const [editingId, setEditingId] = useState<string | undefined>();
   const [kind, setKind] = useState<AnnouncementKind>('Inscriptions');
   const [title, setTitle] = useState('');
   const [summary, setSummary] = useState('');
   const [publishDate, setPublishDate] = useState(new Date().toISOString().slice(0, 10));
   const [endDate, setEndDate] = useState('');
   const [status, setStatus] = useState<'brouillon' | 'publie'>('brouillon');
-  const [error, setError] = useState<string | null>(null);
+  const [relatedPath, setRelatedPath] = useState('');
+  const [relatedLabel, setRelatedLabel] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  function startNew() {
-    setEditingId(`ann-${Date.now()}`);
-    setIsNew(true);
-    setKind('Inscriptions');
-    setTitle('');
-    setSummary('');
-    setPublishDate(new Date().toISOString().slice(0, 10));
-    setEndDate('');
-    setStatus('brouillon');
-    setError(null);
+  async function refresh() {
+    setLoading(true);
+    try { setItems(await listAdminAnnouncements()); setFeedback(null); }
+    catch (error) { setFeedback(error instanceof Error ? error.message : 'Chargement impossible.'); }
+    finally { setLoading(false); }
+  }
+  useEffect(() => { void refresh(); }, []);
+
+  function resetForm() {
+    setEditingId(undefined); setKind('Inscriptions'); setTitle(''); setSummary('');
+    setPublishDate(new Date().toISOString().slice(0, 10)); setEndDate('');
+    setStatus('brouillon'); setRelatedPath(''); setRelatedLabel('');
+  }
+
+  function startEdit(item: AdminAnnouncementRow) {
+    setEditingId(item.id); setKind(item.kind as AnnouncementKind); setTitle(item.title);
+    setSummary(item.summary); setPublishDate(item.publish_date); setEndDate(item.end_date ?? '');
+    setStatus(item.status); setRelatedPath(item.related_path ?? ''); setRelatedLabel(item.related_label ?? '');
     setFeedback(null);
   }
 
-  function startEdit(item: ManagedAnnouncement) {
-    setEditingId(item.id);
-    setIsNew(false);
-    setKind(item.kind);
-    setTitle(item.title);
-    setSummary(item.summary);
-    setPublishDate(item.publishDate);
-    setEndDate(item.endDate ?? '');
-    setStatus(item.status);
-    setError(null);
-    setFeedback(null);
-  }
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!editingId) return;
-
-    if (title.trim().length < 3) {
-      setError('Le titre doit contenir au moins 3 caractères.');
-      return;
-    }
-    if (summary.trim().length < 10) {
-      setError('Le contenu court doit contenir au moins 10 caractères.');
-      return;
-    }
-    if (endDate && endDate < publishDate) {
-      setError('La date de fin ne peut pas être antérieure à la date de publication.');
-      return;
-    }
-
-    setError(null);
-    saveAnnouncement(
-      {
-        id: editingId,
-        kind,
-        title: title.trim(),
-        summary: summary.trim(),
-        publishDate,
-        endDate: endDate || undefined,
-        status,
-        relatedPath: '/formations',
-        relatedLabel: 'Voir les formations',
-      },
-      isNew,
-      user,
-    );
-    setFeedback(
-      status === 'publie'
-        ? 'Annonce publiée : elle est maintenant visible sur la page d’accueil.'
-        : 'Annonce enregistrée en brouillon : elle reste invisible pour les visiteurs publics.',
-    );
-    setEditingId(null);
+    if (!title.trim() || !summary.trim()) { setFeedback('Le titre et le résumé sont obligatoires.'); return; }
+    if (endDate && endDate < publishDate) { setFeedback('La date de fin doit être postérieure à la date de publication.'); return; }
+    setSaving(true); setFeedback(null);
+    try {
+      await saveAdminAnnouncement({
+        ...(editingId ? { id: editingId } : {}),
+        kind, title: title.trim(), summary: summary.trim(), publish_date: publishDate,
+        end_date: endDate || null, status, related_path: relatedPath.trim() || null,
+        related_label: relatedLabel.trim() || null,
+      }, user);
+      await refresh(); resetForm(); setFeedback('Annonce enregistrée dans Supabase.');
+    } catch (error) { setFeedback(error instanceof Error ? error.message : 'Enregistrement impossible.'); }
+    finally { setSaving(false); }
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="font-display font-bold text-2xl md:text-3xl text-[var(--color-brand-950)] tracking-tight">
-            Gestion des annonces
-          </h1>
-          <p className="text-sm text-[var(--color-text-secondary)]">
-            Seules les annonces au statut « Publié » (et non expirées) apparaissent sur le site vitrine.
-          </p>
-        </div>
-
-        <Button variant="accent" size="sm" onClick={startNew}>
-          <Plus className="w-4 h-4" aria-hidden="true" />
-          <span>Nouvelle annonce</span>
-        </Button>
+      <div className="space-y-1">
+        <h1 className="font-display font-bold text-2xl md:text-3xl text-[var(--color-brand-950)]">Annonces &amp; actualités</h1>
+        <p className="text-sm text-[var(--color-text-secondary)]">Les brouillons restent privés. Seules les annonces publiées et valides sont visibles du public.</p>
       </div>
-
-      {feedback && (
-        <div className="rounded-[var(--radius-md)] bg-[var(--color-brand-50)] border border-[var(--color-border)] px-4 py-3 text-sm text-[var(--color-brand-900)]">
-          {feedback}
+      {feedback && <p role="status" className="rounded-[var(--radius-md)] bg-[var(--color-brand-50)] border border-[var(--color-border)] p-3 text-sm">{feedback}</p>}
+      <form onSubmit={handleSubmit} className="bg-white border border-[var(--color-border)] rounded-[var(--radius-lg)] p-5 md:p-6 space-y-4">
+        <h2 className="font-display font-semibold text-lg text-[var(--color-brand-950)]">{editingId ? 'Modifier une annonce' : 'Créer une annonce'}</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label className="text-sm font-medium space-y-1.5">Type<select value={kind} onChange={(e) => setKind(e.target.value as AnnouncementKind)} className="w-full min-h-[42px] px-3 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-white">{KINDS.map((k) => <option key={k} value={k}>{k}</option>)}</select></label>
+          <label className="text-sm font-medium space-y-1.5">Statut<select value={status} onChange={(e) => setStatus(e.target.value as 'brouillon' | 'publie')} className="w-full min-h-[42px] px-3 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-white"><option value="brouillon">Brouillon</option><option value="publie">Publié</option></select></label>
         </div>
-      )}
-
-      {editingId && (
-        <form
-          onSubmit={handleSubmit}
-          className="bg-white border border-[var(--color-border)] rounded-[var(--radius-lg)] p-6 space-y-4"
-        >
-          <h2 className="font-display font-semibold text-lg text-[var(--color-brand-950)]">
-            {isNew ? 'Créer une annonce' : 'Modifier l’annonce'}
-          </h2>
-
-          {error && <p className="text-xs text-[var(--color-danger-text)]">{error}</p>}
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="sm:col-span-2">
-              <label htmlFor="ann-title" className="block text-sm font-medium text-[var(--color-brand-950)] mb-1.5">
-                Titre *
-              </label>
-              <input
-                id="ann-title"
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                className="w-full min-h-[42px] px-3.5 text-sm rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-page)] focus:bg-white"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="ann-kind" className="block text-sm font-medium text-[var(--color-brand-950)] mb-1.5">
-                Catégorie
-              </label>
-              <select
-                id="ann-kind"
-                value={kind}
-                onChange={(e) => setKind(e.target.value as AnnouncementKind)}
-                className="w-full min-h-[42px] px-3 text-sm rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-page)] focus:bg-white"
-              >
-                {KINDS.map((k) => (
-                  <option key={k} value={k}>
-                    {k}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="ann-summary" className="block text-sm font-medium text-[var(--color-brand-950)] mb-1.5">
-              Contenu court *
-            </label>
-            <textarea
-              id="ann-summary"
-              rows={3}
-              value={summary}
-              onChange={(e) => setSummary(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-page)] focus:bg-white"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label htmlFor="ann-start" className="block text-sm font-medium text-[var(--color-brand-950)] mb-1.5">
-                Date de publication *
-              </label>
-              <input
-                id="ann-start"
-                type="date"
-                value={publishDate}
-                onChange={(e) => setPublishDate(e.target.value)}
-                className="w-full min-h-[42px] px-3 text-sm rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-page)] focus:bg-white"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="ann-end" className="block text-sm font-medium text-[var(--color-brand-950)] mb-1.5">
-                Date de fin (facultative)
-              </label>
-              <input
-                id="ann-end"
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="w-full min-h-[42px] px-3 text-sm rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-page)] focus:bg-white"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="ann-status" className="block text-sm font-medium text-[var(--color-brand-950)] mb-1.5">
-                Statut
-              </label>
-              <select
-                id="ann-status"
-                value={status}
-                onChange={(e) => setStatus(e.target.value as 'brouillon' | 'publie')}
-                className="w-full min-h-[42px] px-3 text-sm rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-page)] focus:bg-white"
-              >
-                <option value="brouillon">Brouillon (privé)</option>
-                <option value="publie">Publié (visible du public)</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 pt-2">
-            <Button type="submit" variant="accent" size="sm">
-              <Check className="w-4 h-4" aria-hidden="true" />
-              <span>Enregistrer</span>
-            </Button>
-            <Button type="button" variant="secondary" size="sm" onClick={() => setEditingId(null)}>
-              Annuler
-            </Button>
-          </div>
-        </form>
-      )}
-
-      <div className="bg-white border border-[var(--color-border)] rounded-[var(--radius-lg)] divide-y divide-[var(--color-border)]">
-        {announcements.map((item) => (
-          <article
-            key={item.id}
-            className="p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4"
-          >
-            <div className="space-y-1 max-w-2xl">
-              <p className="text-xs font-medium tabular-nums">
-                <span className="text-[var(--color-accent-700)]">{item.kind}</span>
-                <span className="mx-2 text-[var(--color-border-strong)]">·</span>
-                <span className={item.status === 'publie' ? 'text-[var(--color-success-text)] font-semibold' : 'text-[var(--color-warning-text)] font-semibold'}>
-                  {item.status === 'publie' ? 'Publié' : 'Brouillon'}
-                </span>
-                <span className="mx-2 text-[var(--color-border-strong)]">·</span>
-                <span className="text-[var(--color-text-muted)]">
-                  {item.publishDate}
-                  {item.endDate ? ` → ${item.endDate}` : ''}
-                </span>
-              </p>
-              <h3 className="font-display font-semibold text-base text-[var(--color-brand-950)]">
-                {item.title}
-              </h3>
-              <p className="text-sm text-[var(--color-text-secondary)]">{item.summary}</p>
-            </div>
-
-            <Button variant="secondary" size="sm" onClick={() => startEdit(item)} className="self-start md:self-center">
-              Modifier
-            </Button>
+        <label className="block text-sm font-medium space-y-1.5">Titre<input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={160} className="w-full min-h-[42px] px-3 rounded-[var(--radius-md)] border border-[var(--color-border-strong)]"/></label>
+        <label className="block text-sm font-medium space-y-1.5">Résumé<textarea value={summary} onChange={(e) => setSummary(e.target.value)} required rows={3} maxLength={1000} className="w-full px-3 py-2 rounded-[var(--radius-md)] border border-[var(--color-border-strong)]"/></label>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label className="text-sm font-medium space-y-1.5">Date de publication<input type="date" value={publishDate} onChange={(e) => setPublishDate(e.target.value)} required className="w-full min-h-[42px] px-3 rounded-[var(--radius-md)] border border-[var(--color-border-strong)]"/></label>
+          <label className="text-sm font-medium space-y-1.5">Date de fin (facultative)<input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="w-full min-h-[42px] px-3 rounded-[var(--radius-md)] border border-[var(--color-border-strong)]"/></label>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label className="text-sm font-medium space-y-1.5">Lien associé (facultatif)<input value={relatedPath} onChange={(e) => setRelatedPath(e.target.value)} placeholder="/formations" className="w-full min-h-[42px] px-3 rounded-[var(--radius-md)] border border-[var(--color-border-strong)]"/></label>
+          <label className="text-sm font-medium space-y-1.5">Libellé du lien<input value={relatedLabel} onChange={(e) => setRelatedLabel(e.target.value)} className="w-full min-h-[42px] px-3 rounded-[var(--radius-md)] border border-[var(--color-border-strong)]"/></label>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit" variant="accent" size="sm" disabled={saving}><Check className="w-4 h-4"/>{saving ? 'Enregistrement…' : 'Enregistrer'}</Button>
+          <Button type="button" variant="secondary" size="sm" onClick={resetForm}>Nouvelle annonce</Button>
+        </div>
+      </form>
+      <section className="bg-white border border-[var(--color-border)] rounded-[var(--radius-lg)] divide-y divide-[var(--color-border)]">
+        <div className="p-4 font-semibold text-sm">Annonces enregistrées ({items.length})</div>
+        {loading ? <p className="p-6 text-sm text-[var(--color-text-secondary)]">Chargement…</p> : items.length === 0 ? <p className="p-8 text-center text-sm text-[var(--color-text-secondary)]">Aucune annonce enregistrée. Crée la première annonce lorsque le contenu officiel sera prêt.</p> : items.map((item) => (
+          <article key={item.id} className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="space-y-1"><p className="text-xs text-[var(--color-text-muted)]">{item.kind} · {item.publish_date} · {item.status === 'publie' ? 'Publié' : 'Brouillon'}</p><h3 className="font-semibold text-sm text-[var(--color-brand-950)]">{item.title}</h3><p className="text-sm text-[var(--color-text-secondary)]">{item.summary}</p></div>
+            <Button variant="secondary" size="sm" onClick={() => startEdit(item)}>Modifier</Button>
           </article>
         ))}
-      </div>
+      </section>
     </div>
   );
 }
