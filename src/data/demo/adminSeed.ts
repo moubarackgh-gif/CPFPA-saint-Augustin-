@@ -192,7 +192,7 @@ export function createInitialDemoStore(): DemoPersistedStore {
 
   const carousel: CarouselConfig = {
     items: [...featuredItems, ...nonFeaturedItems],
-    intervalSeconds: 15,
+    intervalSeconds: 3,
     updatedAt: '2026-12-12T14:15:00.000Z',
   };
 
@@ -253,7 +253,7 @@ export function createInitialDemoStore(): DemoPersistedStore {
       timestamp: '2026-12-12T14:15:00.000Z',
       target: 'Carrousel « Formations à la une »',
       actionType: 'carrousel',
-      summary: 'Configuration de l’ordre d’affichage et cadence fixée à 15 secondes.',
+      summary: 'Configuration de l’ordre d’affichage et cadence fixée à 3 secondes.',
       isDemo: true,
     },
     {
