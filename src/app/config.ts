@@ -25,7 +25,7 @@ const dataSource: DataSourceMode =
 
 const externalUrl = (import.meta.env.VITE_REGISTRATION_PLATFORM_URL ?? '').trim();
 const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL ?? '').trim() || undefined;
-const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY ?? '').trim() || undefined;
+const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY ?? '').trim() || undefined;
 
 export const appConfig: AppRuntimeConfig = {
   appEnv,
@@ -55,7 +55,7 @@ export function getConfigurationStatus(): ConfigurationStatus {
 
   if (appConfig.dataSource === 'supabase' && !supabaseReady) {
     warnings.push(
-      'VITE_DATA_SOURCE est défini sur "supabase", mais VITE_SUPABASE_URL ou VITE_SUPABASE_ANON_KEY est manquant. Le site bascule en mode démonstration.',
+      'VITE_DATA_SOURCE est défini sur "supabase", mais VITE_SUPABASE_URL ou VITE_SUPABASE_PUBLISHABLE_KEY est manquant. Le site bascule en mode démonstration.',
     );
   }
 
