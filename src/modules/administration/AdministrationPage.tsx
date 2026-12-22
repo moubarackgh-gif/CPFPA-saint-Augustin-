@@ -11,6 +11,7 @@ import { AdminLayout } from './components/AdminLayout';
 import type { AdminSectionId } from './components/AdminLayout';
 import { AdminLoginGate } from './components/AdminLoginGate';
 import { AdminMessagesSection } from './components/AdminMessagesSection';
+import { AdminInstitutionContentSection } from './components/AdminInstitutionContentSection';
 import { AdminRegistrationLinksSection } from './components/AdminRegistrationLinksSection';
 import { AdminSettingsSection } from './components/AdminSettingsSection';
 import { AdminStatisticsSection } from './components/AdminStatisticsSection';
@@ -54,6 +55,10 @@ export function AdministrationPage() {
       {activeSection === 'dashboard' && <AdminDashboardSection user={user} storeVersion={storeVersion} onNavigateStatistics={() => setActiveSection('statistics')} />}
       {activeSection === 'statistics' && <AdminStatisticsSection user={user} storeVersion={storeVersion} />}
       {activeSection === 'formations' && <AdminFormationsSection user={user} storeVersion={storeVersion} />}
+      {activeSection === 'centres' && <AdminInstitutionContentSection kind="centres" user={user} storeVersion={storeVersion} />}
+      {activeSection === 'faq' && <AdminInstitutionContentSection kind="faq_items" user={user} storeVersion={storeVersion} />}
+      {activeSection === 'advantages' && <AdminInstitutionContentSection kind="advantages" user={user} storeVersion={storeVersion} />}
+      {activeSection === 'testimonials' && <AdminInstitutionContentSection kind="testimonials" user={user} storeVersion={storeVersion} />}
       {activeSection === 'carousel' && <AdminCarouselSection user={user} storeVersion={storeVersion} />}
       {activeSection === 'contacts' && <AdminContactsSection user={user} storeVersion={storeVersion} />}
       {activeSection === 'messages' && <AdminMessagesSection user={user} storeVersion={storeVersion} />}
