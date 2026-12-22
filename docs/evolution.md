@@ -33,3 +33,13 @@ Les versions 2 à 5 ci-dessous constituent une feuille de route architecturale. 
 - Collecte analytique activée uniquement en production, avec événements minimisés (type, chemin, appareil) ; aucune donnée nominative ni adresse IP n’est enregistrée dans `analytics_events`.
 - Lecture des événements dans le panel via la session authentifiée du Directeur général et les politiques RLS existantes.
 - Les inscriptions confirmées restent distinctes des clics d’intention et nécessitent une synchronisation autorisée avec la plateforme d’inscription.
+
+
+## Gestion institutionnelle — espace Directeur général
+
+- Ajout des écrans CRUD Supabase pour les centres, la FAQ, les avantages institutionnels et les témoignages.
+- Les éléments peuvent être créés, consultés, modifiés, publiés, retirés du site ou supprimés après confirmation.
+- Les écritures utilisent la session Auth active ; les politiques RLS existantes restent la barrière d'autorisation.
+- Les témoignages ne peuvent être publiés que si le consentement explicite est confirmé.
+- Aucun contenu fictif n'a été ajouté à la base officielle. Les tables centres, FAQ, avantages et témoignages étaient vides lors de la vérification.
+- Le site public reste volontairement en mode démonstration jusqu'à réception et validation des coordonnées, descriptions, programmes, dates, tarifs et témoignages officiels par la direction.
