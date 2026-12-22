@@ -42,7 +42,7 @@ export interface CarouselItemConfig {
 
 export interface CarouselConfig {
   items: CarouselItemConfig[];
-  intervalSeconds: number; // Strictement entre 15 et 20 secondes
+  intervalSeconds: number; // Durée d’affichage configurable de 1 à 5 secondes
   updatedAt: string;
 }
 
