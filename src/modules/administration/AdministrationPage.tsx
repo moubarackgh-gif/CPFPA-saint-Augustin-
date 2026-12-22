@@ -18,8 +18,8 @@ import { useAdminAuth } from './hooks/useAdminAuth';
 
 export function AdministrationPage() {
   useDocumentMeta({
-    title: 'Administration — CPFPA Saint-Augustin',
-    description: 'Espace privé de gestion réservé aux administrateurs autorisés.',
+    title: 'Espace Directeur général — CPFPA Saint-Augustin',
+    description: 'Espace privé de pilotage réservé au Directeur général.',
     noIndex: true,
   });
 
