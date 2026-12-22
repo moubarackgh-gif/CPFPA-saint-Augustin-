@@ -56,27 +56,6 @@ export function HeroBanner({ institution }: HeroBannerProps) {
         </div>
       </div>
 
-      {/* Ruban de repères institutionnels sobriété éditoriale (sans pilules ni compteurs fictifs) */}
-      <div className="relative border-t border-white/15 bg-[#081c30]/70 backdrop-blur-xs">
-        <div className="site-container py-4 grid grid-cols-2 lg:grid-cols-4 gap-y-3 gap-x-6 text-sm text-white/85">
-          <div>
-            <span className="font-display font-semibold text-white block">Auto-école</span>
-            <span className="text-xs text-white/70">Conduite automobile &amp; triporteur</span>
-          </div>
-          <div>
-            <span className="font-display font-semibold text-white block">Santé &amp; gestion</span>
-            <span className="text-xs text-white/70">Délégué médical &amp; initiation gestion</span>
-          </div>
-          <div>
-            <span className="font-display font-semibold text-white block">Orientation &amp; école</span>
-            <span className="text-xs text-white/70">Préformation &amp; soutien scolaire</span>
-          </div>
-          <div>
-            <span className="font-display font-semibold text-white block tabular-nums">3 centres</span>
-            <span className="text-xs text-white/70">Inscriptions via la plateforme dédiée</span>
-          </div>
-        </div>
-      </div>
     </section>
   );
 }
