@@ -31,7 +31,11 @@ export type AdminSectionId =
   | 'announcements'
   | 'registration_links'
   | 'history'
-  | 'settings';
+  | 'settings'
+  | 'centres'
+  | 'faq'
+  | 'advantages'
+  | 'testimonials';
 
 export const ADMIN_NAV_ITEMS: Array<{
   id: AdminSectionId;
@@ -41,6 +45,10 @@ export const ADMIN_NAV_ITEMS: Array<{
   { id: 'dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
   { id: 'statistics', label: 'Statistiques', icon: BarChart3 },
   { id: 'formations', label: 'Formations', icon: BookOpen },
+  { id: 'centres', label: 'Centres', icon: BookOpen },
+  { id: 'faq', label: 'FAQ', icon: BookOpen },
+  { id: 'advantages', label: 'Avantages', icon: BookOpen },
+  { id: 'testimonials', label: 'Témoignages', icon: BookOpen },
   { id: 'carousel', label: 'Formations à la une', icon: SlidersHorizontal },
   { id: 'contacts', label: 'Coordonnées', icon: Phone },
   { id: 'messages', label: 'Messages reçus', icon: Mail },
@@ -162,7 +170,7 @@ export function AdminLayout({
             </button>
             <div className="flex items-center gap-2 text-sm min-w-0">
               <span className="text-[var(--color-text-muted)] hidden sm:inline whitespace-nowrap">
-                Administration
+                Directeur général
               </span>
               <span className="text-[var(--color-border-strong)] hidden sm:inline">/</span>
               <span className="font-display font-semibold text-[var(--color-brand-950)] truncate">
