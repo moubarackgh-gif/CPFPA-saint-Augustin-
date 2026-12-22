@@ -38,8 +38,8 @@ export function buildWhatsappHref(phoneNumber: string, text?: string): string {
 }
 
 export function clampCarouselInterval(seconds: number): number {
-  if (!Number.isFinite(seconds)) return 15;
-  return Math.min(20, Math.max(15, Math.round(seconds)));
+  if (!Number.isFinite(seconds)) return 3;
+  return Math.min(5, Math.max(1, Math.round(seconds)));
 }
 
 export function sanitizePlainText(value: string, maxLength = 500): string {
