@@ -10,6 +10,7 @@ import { AdminFormationsSection } from './components/AdminFormationsSection';
 import { AdminLayout } from './components/AdminLayout';
 import type { AdminSectionId } from './components/AdminLayout';
 import { AdminLoginGate } from './components/AdminLoginGate';
+import { AdminMessagesSection } from './components/AdminMessagesSection';
 import { AdminRegistrationLinksSection } from './components/AdminRegistrationLinksSection';
 import { AdminSettingsSection } from './components/AdminSettingsSection';
 import { AdminStatisticsSection } from './components/AdminStatisticsSection';
@@ -55,6 +56,7 @@ export function AdministrationPage() {
       {activeSection === 'formations' && <AdminFormationsSection user={user} storeVersion={storeVersion} />}
       {activeSection === 'carousel' && <AdminCarouselSection user={user} storeVersion={storeVersion} />}
       {activeSection === 'contacts' && <AdminContactsSection user={user} storeVersion={storeVersion} />}
+      {activeSection === 'messages' && <AdminMessagesSection user={user} storeVersion={storeVersion} />}
       {activeSection === 'announcements' && <AdminAnnouncementsSection user={user} storeVersion={storeVersion} />}
       {activeSection === 'registration_links' && <AdminRegistrationLinksSection user={user} storeVersion={storeVersion} />}
       {activeSection === 'history' && <AdminAuditHistorySection storeVersion={storeVersion} />}
