@@ -120,11 +120,11 @@ export function HomePage() {
   return (
     <>
       <HeroBanner institution={data.institution} />
-      <InstitutionPreview institution={data.institution} />
       <FeaturedCarousel formations={data.featured} centres={data.centres} />
       <AutoEcoleSpotlight formations={data.formations} />
-      <WhyChooseUs items={data.advantages} />
       <CentresPreview centres={data.centres} formations={data.formations} />
+      <InstitutionPreview institution={data.institution} />
+      <WhyChooseUs items={data.advantages} />
       <AnnouncementsSection announcements={data.announcements} />
       {appConfig.showTestimonialsSection && (
         <TestimonialsSection testimonials={data.testimonials} />
