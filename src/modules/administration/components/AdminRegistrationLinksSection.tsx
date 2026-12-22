@@ -1,6 +1,6 @@
 import { Check, Info } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import type { AdminUser, EditableFormationFields } from '../../../types/admin';
+import type { AdminUser } from '../../../types/admin';
 import { isValidHttpUrl } from '../../../utils/validation';
 import { Button } from '../../../components/ui/Button';
 import {
