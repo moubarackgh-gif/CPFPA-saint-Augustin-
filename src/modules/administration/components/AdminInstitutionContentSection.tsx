@@ -123,7 +123,7 @@ async function saveRow(kind: ContentKind, id: string | null, payload: Record<str
       'Content-Type':'application/json',
       Prefer:'return=minimal',
     },
-    body:JSON.stringify({...payload,updated_at:new Date().toISOString()}),
+    body:JSON.stringify(kind==='testimonials'?payload:{...payload,updated_at:new Date().toISOString()}),
   });
   if(!response.ok) {
     const detail=await response.text().catch(()=> '');
