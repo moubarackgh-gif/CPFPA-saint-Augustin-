@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { subscribeDemoStore } from '../../repositories/demo/demoStore';
-import type { AdminUser } from '../../types/admin';
 import { AdminAnnouncementsSection } from './components/AdminAnnouncementsSection';
 import { AdminAuditHistorySection } from './components/AdminAuditHistorySection';
 import { AdminCarouselSection } from './components/AdminCarouselSection';
@@ -14,31 +13,31 @@ import { AdminLoginGate } from './components/AdminLoginGate';
 import { AdminRegistrationLinksSection } from './components/AdminRegistrationLinksSection';
 import { AdminSettingsSection } from './components/AdminSettingsSection';
 import { AdminStatisticsSection } from './components/AdminStatisticsSection';
+import { useAdminAuth } from './hooks/useAdminAuth';
 
-/**
- * Espace d'administration privé (mode démonstration local dans cette étape).
- * La session est conservée uniquement en mémoire React et jamais stockée comme
- * jeton d'authentification persistant dans localStorage.
- */
 export function AdministrationPage() {
   useDocumentMeta({
-    title: 'Administration — Institut Horizon Formation',
+    title: 'Administration — CPFPA Saint-Augustin',
     description: 'Espace privé de gestion réservé aux administrateurs autorisés.',
     noIndex: true,
   });
 
-  const [user, setUser] = useState<AdminUser | null>(null);
+  const { user, loading, error, signIn, signOut } = useAdminAuth();
   const [activeSection, setActiveSection] = useState<AdminSectionId>('dashboard');
   const [storeVersion, setStoreVersion] = useState(0);
 
-  useEffect(() => {
-    return subscribeDemoStore(() => {
-      setStoreVersion((v) => v + 1);
-    });
-  }, []);
+  useEffect(() => subscribeDemoStore(() => setStoreVersion((v) => v + 1)), []);
+
+  if (loading && !user) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-[var(--color-bg-page)] px-4">
+        <p role="status" className="text-sm text-[var(--color-text-secondary)]">Vérification sécurisée de la session…</p>
+      </main>
+    );
+  }
 
   if (!user) {
-    return <AdminLoginGate />;
+    return <AdminLoginGate onSubmit={signIn} loading={loading} error={error} />;
   }
 
   return (
@@ -47,7 +46,7 @@ export function AdministrationPage() {
       activeSection={activeSection}
       onSelectSection={setActiveSection}
       onLogout={() => {
-        setUser(null);
+        void signOut();
         setActiveSection('dashboard');
       }}
     >
@@ -76,9 +75,7 @@ export function AdministrationPage() {
       {activeSection === 'registration_links' && (
         <AdminRegistrationLinksSection user={user} storeVersion={storeVersion} />
       )}
-      {activeSection === 'history' && (
-        <AdminAuditHistorySection storeVersion={storeVersion} />
-      )}
+      {activeSection === 'history' && <AdminAuditHistorySection storeVersion={storeVersion} />}
       {activeSection === 'settings' && <AdminSettingsSection user={user} />}
     </AdminLayout>
   );
