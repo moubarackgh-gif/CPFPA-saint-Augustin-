@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, GraduationCap } from 'lucide-react';
 import { APP_ROUTES, buildRegistrationHref } from '../../../app/routes';
 import type { InstitutionInfo } from '../../../types/domain';
 import { LinkButton } from '../../../components/ui/Button';
@@ -10,52 +10,37 @@ interface HeroBannerProps {
 
 export function HeroBanner({ institution }: HeroBannerProps) {
   return (
-    <section className="relative bg-[var(--color-brand-950)] text-white overflow-hidden">
-      {/* Image de fond plein cadre avec voile de contraste mesuré */}
+    <section className="relative overflow-hidden bg-[var(--color-brand-950)] text-white">
       <div className="absolute inset-0">
-        <ImageWithFallback
-          src={institution.heroImageUrl}
-          alt={institution.heroImageAlt}
-          loading="eager"
-          fallbackTitle={institution.name}
-          className="w-full h-full object-cover object-center"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#081c30]/94 via-[#0f2942]/82 to-[#0f2942]/40"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#081c30]/75 via-transparent to-transparent"
-        />
+        <ImageWithFallback src={institution.heroImageUrl} alt={institution.heroImageAlt}
+          loading="eager" fallbackTitle={institution.name}
+          className="w-full h-full object-cover object-center" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#081c30]/95 via-[#0f2942]/80 to-[#0f2942]/30" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#081c30]/65 to-transparent" />
       </div>
-
-      <div className="relative site-container py-20 md:py-28 lg:py-32">
-        <div className="max-w-2xl space-y-6">
-          <p className="text-sm font-semibold text-[#f6be86] tracking-wide">
-            {institution.name} · Cotonou, Porto-Novo &amp; Abomey-Calavi
+      <div className="relative site-container py-12 sm:py-16 lg:py-24">
+        <div className="max-w-2xl space-y-4 sm:space-y-5">
+          <p className="inline-flex items-center gap-2 text-sm font-semibold text-[#ffcf70]">
+            <GraduationCap className="w-5 h-5" aria-hidden="true" />
+            {institution.name}
           </p>
-
-          <h1 className="font-display font-bold leading-[1.1] tracking-tight text-[var(--text-hero)] text-white">
-            {institution.slogan}
+          <h1 className="font-display font-bold leading-[1.08] tracking-tight text-[clamp(2.15rem,4.5vw,3.8rem)] text-white">
+            Formez-vous aujourd’hui, préparez votre avenir.
           </h1>
-
-          <p className="text-base md:text-lg leading-relaxed text-white/88 max-w-[60ch]">
-            {institution.heroSummary}
+          <p className="text-base sm:text-lg leading-relaxed text-white/90 max-w-[55ch]">
+            Auto-école, formation professionnelle et soutien scolaire : trouvez le parcours qui vous correspond.
           </p>
-
-          <div className="pt-2 flex flex-col sm:flex-row sm:items-center gap-3.5">
-            <LinkButton to={APP_ROUTES.formations} variant="accent" size="lg">
-              <span>Découvrir nos formations</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          <div className="pt-2 flex flex-wrap items-center gap-3">
+            <LinkButton to={buildRegistrationHref()} variant="accent" size="lg"
+              className="!bg-[#FFB52E] !text-[#10243F] hover:!bg-[#ffc65b]">
+              S'inscrire maintenant <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </LinkButton>
-            <LinkButton to={buildRegistrationHref()} variant="outlineInverse" size="lg">
-              S'inscrire
+            <LinkButton to={APP_ROUTES.formations} variant="outlineInverse" size="lg">
+              Découvrir les formations
             </LinkButton>
           </div>
         </div>
       </div>
-
     </section>
   );
 }
