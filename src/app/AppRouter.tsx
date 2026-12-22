@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { SiteLayout } from '../components/layout/SiteLayout';
 import { LinkButton } from '../components/ui/Button';
 import { ErrorBoundary } from '../components/ui/ErrorBoundary';
@@ -86,8 +86,10 @@ export function AppRouter() {
       <BrowserRouter>
         <Suspense fallback={<RouteLoadingFallback />}>
           <Routes>
-            {/* Espace administration isolé et chargé à la demande */}
-            <Route path={APP_ROUTES.administration} element={<AdministrationPage />} />
+            {/* Espace privé du Directeur général, isolé et chargé à la demande */}
+            <Route path={APP_ROUTES.directeurGeneral} element={<AdministrationPage />} />
+            {/* Compatibilité avec les anciens favoris */}
+            <Route path="/administration" element={<Navigate to={APP_ROUTES.directeurGeneral} replace />} />
 
             {/* Site vitrine public */}
             <Route element={<SiteLayout />}>
