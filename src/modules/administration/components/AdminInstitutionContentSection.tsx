@@ -16,7 +16,7 @@ const CONFIG: Record<ContentKind, ContentConfig> = {
     description: 'Coordonnées, présentation et équipements de chaque centre. Les coordonnées GPS sont facultatives.',
     fields: [
       {key:'id',label:'Identifiant technique',required:true,hint:'Ex. centre-cotonou'},
-      {key:'slug',label:'Adresse courte (slug)',required:true,hint:'Ex. centre-cotonou'},
+      {key:'slug',label:'Adresse courte (slug)',hint:'Facultatif : généré depuis le nom si laissé vide'},
       {key:'name',label:'Nom officiel du centre',required:true},
       {key:'city',label:'Ville',required:true},
       {key:'district',label:'Quartier / arrondissement',required:true},
@@ -104,7 +104,7 @@ async function requestRows(kind: ContentKind): Promise<Row[]> {
   if(error || !data.session?.access_token) throw new Error('Session expirée. Reconnecte-toi.');
   const url=new URL(`/rest/v1/${kind}`,appConfig.supabaseUrl);
   url.searchParams.set('select','*');
-  url.searchParams.set('order',kind==='centres'?'name.asc':'sort_order.asc');
+  url.searchParams.set('order',kind==='centres'?'name.asc':kind==='testimonials'?'created_at.desc':'sort_order.asc');
   const response=await fetch(url,{headers:{apikey:appConfig.supabaseAnonKey,Authorization:`Bearer ${data.session.access_token}`}});
   if(!response.ok) throw new Error(`Lecture refusée (${response.status}).`);
   return await response.json() as Row[];
@@ -169,7 +169,7 @@ export function AdminInstitutionContentSection({kind,user,storeVersion}:Props) {
       const id=preferred && next.some((r)=>r.id===preferred)?preferred:next[0]?.id??null;
       setSelectedId(id);
       const row=next.find((r)=>r.id===id);
-      setForm(row?Object.fromEntries(config.fields.map((f)=>[f.key,formValue(row,f)])):Object.fromEntries(config.fields.map((f)=>[f.key,emptyValue(f)])));
+      setForm(row?{...Object.fromEntries(config.fields.map((f)=>[f.key,formValue(row,f)])),is_published:Boolean(row.is_published)}:{...Object.fromEntries(config.fields.map((f)=>[f.key,emptyValue(f)]),),is_published:false});
       setError(null);
     } catch(reason) {setError(reason instanceof Error?reason.message:'Chargement impossible.');}
     finally {setLoading(false);}
@@ -183,7 +183,7 @@ export function AdminInstitutionContentSection({kind,user,storeVersion}:Props) {
   }
   function choose(row:Row) {
     setCreating(false);setSelectedId(row.id);setFeedback(null);
-    setForm(Object.fromEntries(config.fields.map((f)=>[f.key,formValue(row,f)])));
+    setForm({...Object.fromEntries(config.fields.map((f)=>[f.key,formValue(row,f)])),is_published:Boolean(row.is_published)});
   }
   function update(key:string,value:unknown) {setForm((current)=>({...current,[key]:value}));}
 
