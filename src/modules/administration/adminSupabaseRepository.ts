@@ -322,6 +322,31 @@ export async function createAdminFormation(input: NewAdminFormation, user: Admin
   return id;
 }
 
+export async function saveGeneralRegistrationUrl(url: string, user: AdminUser) {
+  const current = await getAdminSettings();
+  await saveAdminSettings({
+    phone: current.phone, whatsapp: current.whatsapp, email: current.email,
+    address: current.address, opening_hours: current.opening_hours,
+    general_registration_url: url,
+    carousel_interval_seconds: current.carousel_interval_seconds,
+  }, user);
+  await recordAudit(user, 'lien_inscription', 'Lien général d’inscription', 'Lien de redirection général mis à jour.');
+}
+
+export async function saveFormationRegistrationUrl(
+  id: string,
+  title: string,
+  url: string,
+  user: AdminUser,
+) {
+  await adminRequest('formations', { id: `eq.${id}` }, {
+    method: 'PATCH',
+    headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({ registration_url: url || null, updated_by: user.id, updated_at: new Date().toISOString() }),
+  });
+  await recordAudit(user, 'lien_inscription', title, 'Lien d’inscription spécifique mis à jour.');
+}
+
 export async function listAdminAuditLogs() {
   return adminRequest<Array<{
     id: string; actor_name: string; actor_email: string; target: string;
