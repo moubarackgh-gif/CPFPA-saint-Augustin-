@@ -1,0 +1,8 @@
+# Règles d'indexation — Institut Horizon Formation
+User-agent: *
+Allow: /
+Disallow: /administration
+Disallow: /inscription-demo
+
+# Remplacer le domaine d'exemple avant mise en production officielle
+Sitemap: https://horizon-formation.example/sitemap.xml

@@ -1,0 +1,110 @@
+/* Transitions horizontales du carrousel — glissement pur 800 ms, sans zoom ni fondu */
+.carousel-viewport {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  background-color: var(--color-bg-surface);
+  border-radius: var(--radius-xl);
+}
+
+.carousel-stage {
+  display: grid;
+  grid-template-columns: 100%;
+  width: 100%;
+}
+
+.carousel-slide {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 0;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+@keyframes horizon-slide-in-right {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes horizon-slide-out-left {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+@keyframes horizon-slide-in-left {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes horizon-slide-out-right {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+.carousel-enter-next {
+  z-index: 2;
+  animation: horizon-slide-in-right var(--duration-carousel) cubic-bezier(0.42, 0, 0.2, 1) both;
+}
+
+.carousel-exit-next {
+  z-index: 1;
+  animation: horizon-slide-out-left var(--duration-carousel) cubic-bezier(0.42, 0, 0.2, 1) both;
+  pointer-events: none;
+}
+
+.carousel-enter-prev {
+  z-index: 2;
+  animation: horizon-slide-in-left var(--duration-carousel) cubic-bezier(0.42, 0, 0.2, 1) both;
+}
+
+.carousel-exit-prev {
+  z-index: 1;
+  animation: horizon-slide-out-right var(--duration-carousel) cubic-bezier(0.42, 0, 0.2, 1) both;
+  pointer-events: none;
+}
+
+.carousel-progress-fill {
+  transform-origin: left center;
+  animation-name: horizon-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes horizon-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel-enter-next,
+  .carousel-exit-next,
+  .carousel-enter-prev,
+  .carousel-exit-prev {
+    animation: none;
+  }
+
+  .carousel-progress-fill {
+    animation: none;
+    transform: scaleX(1);
+  }
+}

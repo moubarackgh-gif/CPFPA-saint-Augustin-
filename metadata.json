@@ -1,0 +1,6 @@
+{
+  "name": "Institut Horizon Formation",
+  "description": "Portail vitrine institutionnel de l'Institut Horizon Formation : formations professionnelles, auto-école, délégué médical, parascolaire, préformation et trois centres de formation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
