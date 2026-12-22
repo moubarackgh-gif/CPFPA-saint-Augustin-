@@ -25,3 +25,11 @@ Les versions 2 à 5 ci-dessous constituent une feuille de route architecturale. 
 2. Tester la migration additive sur un environnement de préproduction ou une base de test.
 3. Fusionner la branche validée sur `main` : Cloudflare Pages publie automatiquement la nouvelle version.
 4. Vérifier les pages critiques (accueil, carrousel, catalogue, redirection inscription, `/administration`).
+
+
+## Évolution — espace Directeur général et statistiques réelles
+
+- Espace privé renommé et accessible via `/directeurgénéral` ; l’ancienne route `/administration` redirige vers la nouvelle.
+- Collecte analytique activée uniquement en production, avec événements minimisés (type, chemin, appareil) ; aucune donnée nominative ni adresse IP n’est enregistrée dans `analytics_events`.
+- Lecture des événements dans le panel via la session authentifiée du Directeur général et les politiques RLS existantes.
+- Les inscriptions confirmées restent distinctes des clics d’intention et nécessitent une synchronisation autorisée avec la plateforme d’inscription.
