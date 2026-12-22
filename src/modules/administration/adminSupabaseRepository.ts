@@ -159,6 +159,7 @@ export async function publishFormation(
       availability: fields.availability,
       registration_url: fields.registrationUrl || null,
       draft_payload: null,
+      is_published: true,
       updated_by: user.id,
       updated_at: new Date().toISOString(),
     }),
