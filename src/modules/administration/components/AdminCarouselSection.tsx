@@ -20,7 +20,7 @@ export function AdminCarouselSection({ user, storeVersion }: AdminCarouselSectio
   const [items, setItems] = useState<CarouselItemConfig[]>(() =>
     [...initialConfig.items].sort((a, b) => a.order - b.order),
   );
-  const [intervalSeconds, setIntervalSeconds] = useState(initialConfig.intervalSeconds);
+  const [intervalSeconds, setIntervalSeconds] = useState(() => clampCarouselInterval(initialConfig.intervalSeconds));
   const [previewOpen, setPreviewOpen] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
@@ -89,7 +89,7 @@ export function AdminCarouselSection({ user, storeVersion }: AdminCarouselSectio
           Formations à la une (carrousel)
         </h1>
         <p className="text-sm text-[var(--color-text-secondary)]">
-          Sélectionnez les formations affichées, ajustez leur ordre et réglez la durée d’affichage entre 15 et 20 secondes. L’animation horizontale (800 ms, sans zoom) et le style restent verrouillés.
+          Sélectionnez les formations affichées, ajustez leur ordre et réglez la durée d’affichage entre 1 et 5 secondes. L’animation horizontale (800 ms, sans zoom) et le style restent verrouillés.
         </p>
       </div>
 
@@ -100,7 +100,7 @@ export function AdminCarouselSection({ user, storeVersion }: AdminCarouselSectio
       )}
 
       <div className="bg-white border border-[var(--color-border)] rounded-[var(--radius-lg)] p-6 space-y-6">
-        {/* Durée strictement entre 15 et 20 secondes */}
+        {/* Durée configurable de 1 à 5 secondes */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-[var(--color-border)]">
           <div>
             <label
@@ -110,15 +110,15 @@ export function AdminCarouselSection({ user, storeVersion }: AdminCarouselSectio
               Durée d’affichage par diapositive
             </label>
             <p className="text-xs text-[var(--color-text-muted)]">
-              Plage autorisée : de 15 à 20 secondes.
+              Choisissez la cadence de rotation : de 1 à 5 secondes.
             </p>
           </div>
           <div className="flex items-center gap-4">
             <input
               id="carousel-duration-slider"
               type="range"
-              min={15}
-              max={20}
+              min={1}
+              max={5}
               step={1}
               value={intervalSeconds}
               onChange={(e) => setIntervalSeconds(Number(e.target.value))}
