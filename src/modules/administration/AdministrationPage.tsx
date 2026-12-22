@@ -38,7 +38,7 @@ export function AdministrationPage() {
   }, []);
 
   if (!user) {
-    return <AdminLoginGate onLogin={setUser} />;
+    return <AdminLoginGate />;
   }
 
   return (
