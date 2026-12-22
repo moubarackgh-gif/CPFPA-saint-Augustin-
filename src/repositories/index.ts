@@ -7,7 +7,7 @@ import {
   SupabaseCentreRepository,
   SupabaseContentRepository,
   SupabaseFormationRepository,
-} from './supabase/supabaseRepositories.placeholder';
+} from './supabase/supabaseRepositories';
 
 const useSupabase =
   appConfig.dataSource === 'supabase' &&
