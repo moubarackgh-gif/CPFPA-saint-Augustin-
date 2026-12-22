@@ -109,7 +109,7 @@ export function AdminLayout({
           </button>
         </div>
 
-        <nav aria-label="Navigation administrative" className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+        <nav aria-label="Navigation Directeur général" className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
           {ADMIN_NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeSection === item.id;
@@ -154,7 +154,7 @@ export function AdminLayout({
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
-              aria-label="Ouvrir le menu d'administration"
+              aria-label="Ouvrir le menu Directeur général"
               onClick={() => setSidebarOpen(true)}
               className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-[var(--radius-md)] border border-[var(--color-border)] text-[var(--color-brand-900)] cursor-pointer shrink-0"
             >
