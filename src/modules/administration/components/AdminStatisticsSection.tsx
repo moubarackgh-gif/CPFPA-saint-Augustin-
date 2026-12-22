@@ -1,5 +1,5 @@
 import { Check, Copy, FileDown, MessageCircle } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Bar,
   BarChart,
@@ -11,6 +11,7 @@ import {
 } from 'recharts';
 import { DEMO_FORMATIONS } from '../../../data/demo/formations';
 import { computeDashboardSnapshot } from '../../analytics/analyticsService';
+import { listRealAnalyticsEvents } from '../../analytics/analyticsSupabaseRepository';
 import { exportAnalyticsPdfReport } from '../../analytics/pdfReportService';
 import {
   buildFormationPublicUrl,
@@ -20,7 +21,7 @@ import {
   getPublicSiteOrigin,
 } from '../../integrations/shareService';
 import { logAdminEvent } from '../../../repositories/demo/demoStore';
-import type { AdminUser, AnalyticsPeriod } from '../../../types/admin';
+import type { AdminUser, AnalyticsPeriod, StoredAnalyticsEvent } from '../../../types/admin';
 import { Button } from '../../../components/ui/Button';
 
 interface AdminStatisticsSectionProps {
@@ -32,11 +33,29 @@ export function AdminStatisticsSection({ user, storeVersion }: AdminStatisticsSe
   const [period, setPeriod] = useState<AnalyticsPeriod>('30d');
   const [simulateEmpty, setSimulateEmpty] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [events, setEvents] = useState<StoredAnalyticsEvent[]>([]);
+  const [loadingEvents, setLoadingEvents] = useState(true);
+  const [eventsError, setEventsError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setLoadingEvents(true);
+    listRealAnalyticsEvents()
+      .then((rows) => {
+        if (active) setEvents(rows);
+      })
+      .catch((error) => {
+        if (active) setEventsError(error instanceof Error ? error.message : 'Impossible de charger les statistiques.');
+      })
+      .finally(() => {
+        if (active) setLoadingEvents(false);
+      });
+    return () => { active = false; };
+  }, [storeVersion]);
 
   const snapshot = useMemo(
-    () => computeDashboardSnapshot(period, simulateEmpty ? [] : undefined),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [period, simulateEmpty, storeVersion],
+    () => computeDashboardSnapshot(period, simulateEmpty ? [] : events),
+    [period, simulateEmpty, events],
   );
 
   async function handleCopy(id: string, value: string) {
@@ -110,12 +129,8 @@ export function AdminStatisticsSection({ user, storeVersion }: AdminStatisticsSe
             <option value="year">Année (comparaison N-1 non dispo)</option>
           </select>
 
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => setSimulateEmpty((v) => !v)}
-          >
-            {simulateEmpty ? 'Afficher les données démo' : 'Tester l’état vide'}
+          <Button variant="secondary" size="sm" onClick={() => setSimulateEmpty((v) => !v)}>
+            {simulateEmpty ? 'Afficher les données réelles' : 'Tester l’état vide'}
           </Button>
 
           <Button variant="primary" size="sm" onClick={handleExport}>
@@ -125,7 +140,11 @@ export function AdminStatisticsSection({ user, storeVersion }: AdminStatisticsSe
         </div>
       </div>
 
-      {snapshot.current.pageViews === 0 ? (
+      {loadingEvents ? (
+        <div className="bg-white border border-[var(--color-border)] rounded-[var(--radius-lg)] p-8 text-center text-sm text-[var(--color-text-secondary)]" role="status">Chargement des statistiques réelles…</div>
+      ) : eventsError ? (
+        <div className="bg-white border border-amber-200 rounded-[var(--radius-lg)] p-6 text-sm text-amber-800">{eventsError}</div>
+      ) : snapshot.current.pageViews === 0 ? (
         <div className="bg-white border border-[var(--color-border)] rounded-[var(--radius-lg)] p-10 text-center space-y-3">
           <h2 className="font-display font-semibold text-lg text-[var(--color-brand-950)]">
             Aucune donnée statistique disponible
@@ -195,7 +214,7 @@ export function AdminStatisticsSection({ user, storeVersion }: AdminStatisticsSe
           {/* Graphique formations les plus consultées */}
           <div className="bg-white border border-[var(--color-border)] rounded-[var(--radius-lg)] p-5 md:p-6 space-y-4">
             <h2 className="font-display font-semibold text-base text-[var(--color-brand-950)]">
-              Comparatif des consultations par formation (données fictives)
+              Consultations réelles par formation
             </h2>
             <div className="h-[280px] w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -211,13 +230,15 @@ export function AdminStatisticsSection({ user, storeVersion }: AdminStatisticsSe
                       fontSize: '12px',
                     }}
                   />
-                  <Bar dataKey="count" name="Vues (démo)" fill="#0f2942" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="count" name="Vues réelles" fill="#0f2942" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
         </>
       )}
+
+      <p className="text-xs text-[var(--color-text-muted)]">Les indicateurs ci-dessus proviennent des événements enregistrés dans Supabase. Les visiteurs sont estimés à partir des consultations ; les inscriptions confirmées restent indisponibles sans synchronisation avec la plateforme externe.</p>
 
       {/* Outils de communication et de promotion */}
       <section className="bg-white border border-[var(--color-border)] rounded-[var(--radius-lg)] p-5 md:p-6 space-y-5">
