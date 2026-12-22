@@ -34,7 +34,9 @@ export function FeaturedCarousel({
     ),
   );
   const [isUserPaused, setIsUserPaused] = useState(false);
-  const [isInteracting, setIsInteracting] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [hasFocus, setHasFocus] = useState(false);
+  const [isTouching, setIsTouching] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [cycleKey, setCycleKey] = useState(0);
 
@@ -133,14 +135,14 @@ export function FeaturedCarousel({
   );
 
   const handleNext = useCallback(() => {
-    goToSlide((activeIndex + 1) % total, 'next');
+    if (total > 1) goToSlide((activeIndex + 1) % total, 'next');
   }, [activeIndex, goToSlide, total]);
 
   const handlePrev = useCallback(() => {
-    goToSlide((activeIndex - 1 + total) % total, 'prev');
+    if (total > 1) goToSlide((activeIndex - 1 + total) % total, 'prev');
   }, [activeIndex, goToSlide, total]);
 
-  const autoPlayActive = !isUserPaused && !isInteracting && !prefersReducedMotion && total > 1;
+  const autoPlayActive = !isUserPaused && !isHovered && !hasFocus && !isTouching && !prefersReducedMotion && total > 1;
 
   useEffect(() => {
     if (!autoPlayActive) return;
@@ -152,7 +154,7 @@ export function FeaturedCarousel({
 
   function handleBlur(event: FocusEvent<HTMLDivElement>) {
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-      setIsInteracting(false);
+      setHasFocus(false);
     }
   }
 
@@ -178,13 +180,13 @@ export function FeaturedCarousel({
     const touch = event.changedTouches[0];
     touchStartXRef.current = touch?.clientX ?? null;
     touchStartYRef.current = touch?.clientY ?? null;
-    setIsInteracting(true);
+    setIsTouching(true);
   }
 
   function handleTouchCancel() {
     touchStartXRef.current = null;
     touchStartYRef.current = null;
-    setIsInteracting(false);
+    setIsTouching(false);
   }
 
   function handleTouchEnd(event: TouchEvent<HTMLDivElement>) {
@@ -196,7 +198,7 @@ export function FeaturedCarousel({
 
     touchStartXRef.current = null;
     touchStartYRef.current = null;
-    setIsInteracting(false);
+    setIsTouching(false);
 
     if (startX === null || endX === null) return;
     const deltaX = startX - endX;
@@ -309,9 +311,9 @@ export function FeaturedCarousel({
         {/* Zone interactive : pause au survol, au focus ou au geste tactile */}
         <div
           tabIndex={0}
-          onMouseEnter={() => setIsInteracting(true)}
-          onMouseLeave={() => setIsInteracting(false)}
-          onFocus={() => setIsInteracting(true)}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          onFocus={() => setHasFocus(true)}
           onBlur={handleBlur}
           onKeyDown={handleKeyDown}
           onTouchStart={handleTouchStart}
@@ -325,6 +327,7 @@ export function FeaturedCarousel({
                 <div
                   key={`leaving-${leavingFormation.id}-${cycleKey}`}
                   aria-hidden="true"
+                  inert
                   className={`carousel-slide ${
                     direction === 'next' ? 'carousel-exit-next' : 'carousel-exit-prev'
                   }`}
