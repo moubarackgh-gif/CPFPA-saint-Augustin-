@@ -123,27 +123,6 @@ export function HomePage() {
   return (
     <>
       <HeroBanner institution={data.institution} />
-      <section className="bg-white border-b border-[var(--color-border)] py-9 md:py-12" aria-labelledby="institution-intro-title">
-        <div className="site-container max-w-5xl">
-          <div className="max-w-3xl space-y-4">
-            <p className="text-sm font-semibold uppercase tracking-wide text-[var(--color-accent-700)]">
-              CPFPA SAINT AUGUSTIN
-            </p>
-            <h2 id="institution-intro-title" className="font-display font-bold text-[var(--text-h2)] text-[var(--color-brand-950)]">
-              Se former aujourd’hui, réussir demain.
-            </h2>
-            <p className="text-base leading-relaxed text-[var(--color-text-secondary)]">
-              Un établissement dédié à la formation, au développement des compétences et à la préparation de votre avenir professionnel.
-            </p>
-            <p className="text-sm md:text-base leading-relaxed text-[var(--color-text-secondary)]">
-              Nous accompagnons les apprenants à travers des parcours de formation adaptés à leurs ambitions, avec une attention particulière portée à l’acquisition de compétences pratiques et professionnelles.
-            </p>
-            <Link to={APP_ROUTES.institution} className="inline-flex items-center gap-2 font-semibold text-[var(--color-brand-700)] hover:text-[var(--color-accent-700)] transition-colors">
-              Découvrir notre établissement <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
-      </section>
       <section className="bg-white border-b border-[var(--color-border)] py-8 md:py-12" aria-labelledby="find-training-title">
         <div className="site-container space-y-5">
           <div>
