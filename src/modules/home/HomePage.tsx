@@ -123,6 +123,7 @@ export function HomePage() {
   return (
     <>
       <HeroBanner institution={data.institution} />
+      <InstitutionPreview institution={data.institution} />
       <section className="bg-white border-b border-[var(--color-border)] py-8 md:py-12" aria-labelledby="find-training-title">
         <div className="site-container space-y-5">
           <div>
@@ -151,7 +152,6 @@ export function HomePage() {
       <WhyChooseUs items={data.advantages} />
       <CentresPreview centres={data.centres} formations={data.formations} />
       <AutoEcoleSpotlight formations={data.formations} />
-      <InstitutionPreview institution={data.institution} />
       <AnnouncementsSection announcements={data.announcements} />
       {appConfig.showTestimonialsSection && (
         <TestimonialsSection testimonials={data.testimonials} />
