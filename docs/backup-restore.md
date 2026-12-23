@@ -1,33 +1,34 @@
-# Sauvegardes, restauration et retour arrière
+# Sauvegardes, restauration et retour arrière — CPFPA Saint-Augustin
 
-## 1. Sauvegardes recommandées
+## Sauvegardes recommandées
 
-- **Avant toute migration ou modification majeure** : déclencher un export manuel de la base PostgreSQL.
-- **Sauvegardes automatiques** : activer les sauvegardes quotidiennes Supabase (Database → Backups).
-- **Code source** : chaque version stable est étiquetée dans Git (`git tag v1.0.0`).
+- Avant toute migration ou modification majeure, exporter la base PostgreSQL.
+- Vérifier les sauvegardes disponibles dans Supabase avant une opération sensible.
+- Conserver les sauvegardes chiffrées hors du dépôt Git public.
+- Conserver le code source dans Git et identifier les versions stables par commit.
 
-### Export manuel PostgreSQL
+### Export PostgreSQL
 
-```bash
-pg_dump --format=custom --no-owner "$SUPABASE_DB_URL" > horizon_backup_$(date +%Y%m%d).dump
-```
+    pg_dump --format=custom --no-owner "$SUPABASE_DB_URL" > cpfpa_backup_$(date +%Y%m%d).dump
 
-Conservez le fichier chiffré hors du dépôt Git public.
+## Restauration
 
-## 2. Restauration de la base de données
+1. Restaurer d'abord l'export dans un environnement isolé, jamais directement en production.
+2. Vérifier la cohérence des tables et les droits d'accès.
+3. Confirmer que les contenus publiés, les comptes administrateurs et l'historique sont présents.
+4. N'effectuer une restauration en production qu'après validation et sauvegarde préalable de l'état courant.
 
-1. Testez toujours la restauration sur une **base cible de test** avant de toucher la production :
-   ```bash
-   pg_restore --clean --no-owner --dbname="$TARGET_DB_URL" horizon_backup_YYYYMMDD.dump
-   ```
-2. Vérifiez l’intégrité des tables clés : `centres`, `formations`, `formation_centres`, `announcements`, `site_settings`, `audit_logs`.
-3. Ne supprimez jamais l’historique `audit_logs` lors d’une restauration partielle.
+Commande indicative :
 
-## 3. Stratégie de retour à une version stable (Rollback)
+    pg_restore --clean --no-owner --dbname="$TARGET_DB_URL" cpfpa_backup_YYYYMMDD.dump
 
-- **Frontend (Cloudflare Pages)** : ouvrez *Deployments*, sélectionnez la dernière version stable validée et cliquez sur **Rollback to this deployment** (effet immédiat).
-- **Base de données** : privilégiez des migrations additives (ajout de tables/colonnes optionnelles). Ainsi, un retour arrière du frontend reste compatible avec le schéma déjà en place sans perte de données.
+Ne pas supprimer l'historique d'audit lors d'une restauration partielle.
 
-## 4. Mode démonstration local
+## Retour à une version stable
 
-En mode démonstration, les données sont stockées dans le navigateur de l’utilisateur (`localStorage` sous la clé `ihf_demo_store_v1`) et peuvent être restaurées à tout moment depuis **Administration → Paramètres autorisés → Réinitialiser les données de démonstration**.
+- Frontend : utiliser Cloudflare Pages pour sélectionner une version de déploiement stable et effectuer un rollback si nécessaire.
+- Base de données : privilégier des migrations additives et vérifier leur compatibilité avec le frontend en production.
+
+## Précaution
+
+Les scripts SQL historiques présents dans le dépôt ne constituent pas automatiquement une description fidèle de la base Supabase actuellement utilisée. Comparer le schéma réel avant toute restauration ou migration.
