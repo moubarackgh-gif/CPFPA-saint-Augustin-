@@ -1,4 +1,4 @@
-import type { AnnouncementKind, AvailabilityStatus } from './domain';
+import type { AvailabilityStatus } from './domain';
 
 export type AdminRole = 'directeur_general' | 'editeur_autorise';
 
@@ -8,14 +8,10 @@ export interface AdminUser {
   email: string;
   role: AdminRole;
   roleLabel: string;
-  mode: 'demo' | 'supabase';
   lastLoginAt: string;
 }
 
-/**
- * Champs strictement autorisés à la modification par le directeur général.
- * La structure, le code, l'image système et les styles ne sont pas modifiables.
- */
+/** Champs de contenu modifiables depuis l’administration, sans accès au code ni à l’infrastructure. */
 export interface EditableFormationFields {
   title?: string;
   shortDescription: string;
@@ -40,50 +36,6 @@ export interface EditableFormationFields {
   additionalFeesText?: string;
 }
 
-export interface ManagedFormationState {
-  formationId: string;
-  published: EditableFormationFields;
-  draft: EditableFormationFields | null;
-  updatedAt: string;
-  updatedBy: string;
-}
-
-export interface CarouselItemConfig {
-  formationId: string;
-  enabled: boolean;
-  order: number;
-}
-
-export interface CarouselConfig {
-  items: CarouselItemConfig[];
-  intervalSeconds: number; // Durée d’affichage configurable de 1 à 5 secondes
-  updatedAt: string;
-}
-
-export interface ManagedAnnouncement {
-  id: string;
-  kind: AnnouncementKind;
-  title: string;
-  summary: string;
-  publishDate: string; // YYYY-MM-DD
-  endDate?: string; // YYYY-MM-DD optionnelle
-  status: 'brouillon' | 'publie';
-  relatedPath?: string;
-  relatedLabel?: string;
-  updatedAt: string;
-}
-
-export interface SiteSettings {
-  phone: string;
-  whatsapp: string;
-  email: string;
-  address: string;
-  hours: string;
-  generalRegistrationUrl: string;
-  externalPlatformApiConnected: boolean; // False tant qu'aucune API autorisée n'est branchée
-  updatedAt: string;
-}
-
 export type AuditActionType =
   | 'connexion'
   | 'brouillon'
@@ -95,17 +47,6 @@ export type AuditActionType =
   | 'lien_inscription'
   | 'reinitialisation'
   | 'export_pdf';
-
-export interface AuditLogEntry {
-  id: string;
-  authorName: string;
-  authorEmail: string;
-  timestamp: string;
-  target: string;
-  actionType: AuditActionType;
-  summary: string;
-  isDemo: boolean;
-}
 
 export type TrackedEventKind =
   | 'page_view'
@@ -119,13 +60,12 @@ export type DeviceKind = 'Mobile' | 'Ordinateur' | 'Tablette';
 export interface StoredAnalyticsEvent {
   id: string;
   kind: TrackedEventKind;
-  timestamp: string; // ISO
+  timestamp: string;
   path: string;
   formationSlug?: string;
   formationTitle?: string;
   device: DeviceKind;
-  region: string; // Provenance géographique approximative
-  isDemoSeed: boolean;
+  region: string;
 }
 
 export type AnalyticsPeriod = 'today' | '7d' | '30d' | 'year';
@@ -172,15 +112,4 @@ export interface AdminDashboardSnapshot {
   deviceBreakdown: BreakdownPoint[];
   regionBreakdown: BreakdownPoint[];
   trendSeries: TrendPoint[];
-  isDemoData: boolean;
-}
-
-export interface DemoPersistedStore {
-  version: number;
-  formations: Record<string, ManagedFormationState>;
-  carousel: CarouselConfig;
-  announcements: ManagedAnnouncement[];
-  settings: SiteSettings;
-  auditLogs: AuditLogEntry[];
-  analyticsEvents: StoredAnalyticsEvent[];
 }
