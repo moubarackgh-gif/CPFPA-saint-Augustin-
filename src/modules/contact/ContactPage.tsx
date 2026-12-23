@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { APP_ROUTES } from '../../app/routes';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
-import { subscribeDemoStore } from '../../repositories/demo/demoStore';
 import { trackEvent } from '../analytics/analyticsService';
 import { buildOfficialWhatsappContactUrl } from '../integrations/shareService';
 import { centreService } from '../../services/centreService';
@@ -16,7 +15,6 @@ import type {
 } from '../../types/domain';
 import { Breadcrumb } from '../../components/ui/Breadcrumb';
 import { Button } from '../../components/ui/Button';
-import { DemoNoticeBanner } from '../../components/ui/DemoNoticeBanner';
 
 interface FormErrors {
   fullName?: string;
@@ -27,9 +25,9 @@ interface FormErrors {
 
 export function ContactPage() {
   useDocumentMeta({
-    title: 'Contact et orientation — Institut Horizon Formation',
+    title: 'Contact — CPFPA Saint-Augustin',
     description:
-      'Contactez nos centres de Cotonou, Porto-Novo et Abomey-Calavi pour obtenir des renseignements sur nos formations et l’auto-école.',
+      'Contactez le CPFPA Saint-Augustin pour vos questions sur les formations, les admissions et les centres.',
   });
 
   const [institution, setInstitution] = useState<InstitutionInfo | null>(null);
@@ -38,25 +36,23 @@ export function ContactPage() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [centreId, setCentreId] = useState('centre-cotonou');
+  const [centreId, setCentreId] = useState('');
   const [subject, setSubject] = useState('Demande de renseignements');
   const [message, setMessage] = useState('');
 
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<ContactSubmissionResult | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
-    function load() {
-      Promise.all([contentService.getInstitution(), centreService.list()])
-        .then(([inst, list]) => {
-          setInstitution(inst);
-          setCentres(list);
-        })
-        .catch(() => {});
-    }
-    load();
-    return subscribeDemoStore(load);
+    Promise.all([contentService.getInstitution(), centreService.list()])
+      .then(([inst, list]) => {
+        setInstitution(inst);
+        setCentres(list);
+        if (!centreId && list[0]) setCentreId(list[0].id);
+      })
+      .catch(() => {});
   }, []);
 
   function validate(): FormErrors {
@@ -84,6 +80,7 @@ export function ContactPage() {
     if (Object.keys(validationErrors).length > 0) return;
 
     setSubmitting(true);
+    setSubmitError(null);
     try {
       const submissionResult = await contactService.send({
         fullName: fullName.trim(),
@@ -99,6 +96,8 @@ export function ContactPage() {
       setEmail('');
       setPhone('');
       setMessage('');
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'Votre demande n’a pas pu être enregistrée. Réessayez.');
     } finally {
       setSubmitting(false);
     }
@@ -119,15 +118,13 @@ export function ContactPage() {
             Contact et orientation
           </h1>
           <p className="mt-3 text-base text-[var(--color-text-inverse-muted)] max-w-[65ch]">
-            Adressez une question sur nos formations, les horaires d'auto-école ou le centre le plus adapté à votre parcours.
+            Adressez une question sur nos formations, les admissions ou le centre le plus adapté à votre parcours.
           </p>
         </div>
       </section>
 
       <section className="site-section">
         <div className="site-container space-y-8">
-          <DemoNoticeBanner message="Formulaire de démonstration : aucune donnée n'est envoyée sur un serveur externe. La soumission est simulée localement avec un numéro de référence fictif." />
-
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             {/* Formulaire */}
             <div className="lg:col-span-7 bg-white border border-[var(--color-border)] rounded-[var(--radius-lg)] p-6 md:p-8 shadow-[var(--shadow-card)]">
@@ -137,13 +134,13 @@ export function ContactPage() {
                     <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
                   </div>
                   <h2 className="font-display font-bold text-2xl text-[var(--color-brand-950)]">
-                    Demande simulée avec succès
+                    Demande enregistrée
                   </h2>
                   <p className="text-sm leading-relaxed text-[var(--color-text-secondary)] max-w-lg">
-                    Merci pour votre message. Dans cette version vitrine de démonstration, la demande n'est pas transmise à une messagerie réelle. En production, elle sera enregistrée dans Supabase et routée vers le centre choisi.
+                    Merci pour votre message. Votre demande a été enregistrée dans l’espace administratif du CPFPA Saint-Augustin pour traitement.
                   </p>
                   <p className="text-sm font-medium text-[var(--color-brand-900)] tabular-nums">
-                    Référence de simulation : {result.referenceId}
+                    Référence de votre demande : {result.referenceId}
                   </p>
                   <div className="pt-2">
                     <Button variant="secondary" size="md" onClick={() => setResult(null)}>
@@ -167,7 +164,7 @@ export function ContactPage() {
                         type="text"
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
-                        placeholder="Ex. Kofi Mensah (fictif)"
+                        placeholder="Votre nom complet"
                         aria-invalid={Boolean(errors.fullName)}
                         className="w-full min-h-[44px] px-3.5 text-sm rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-page)] focus:bg-white"
                       />
@@ -185,7 +182,7 @@ export function ContactPage() {
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="nom@exemple.com"
+                        placeholder="vous@exemple.com"
                         aria-invalid={Boolean(errors.email)}
                         className="w-full min-h-[44px] px-3.5 text-sm rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-page)] focus:bg-white"
                       />
@@ -205,7 +202,7 @@ export function ContactPage() {
                         type="tel"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
-                        placeholder="+229 01 00 00 00 00"
+                        placeholder="Votre numéro de téléphone"
                         aria-invalid={Boolean(errors.phone)}
                         className="w-full min-h-[44px] px-3.5 text-sm rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-page)] focus:bg-white"
                       />
@@ -224,6 +221,7 @@ export function ContactPage() {
                         onChange={(e) => setCentreId(e.target.value)}
                         className="w-full min-h-[44px] px-3.5 text-sm rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-page)] focus:bg-white"
                       >
+                        <option value="">Sélectionner un centre (facultatif)</option>
                         {centres.map((centre) => (
                           <option key={centre.id} value={centre.id}>
                             {centre.name}
@@ -244,9 +242,8 @@ export function ContactPage() {
                       className="w-full min-h-[44px] px-3.5 text-sm rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-page)] focus:bg-white"
                     >
                       <option value="Demande de renseignements">Demande de renseignements</option>
-                      <option value="Informations auto-école">Informations auto-école (voiture / triporteur)</option>
-                      <option value="Formation délégué médical">Formation délégué médical</option>
-                      <option value="Soutien scolaire / préformation">Soutien scolaire ou préformation</option>
+                      <option value="Demande d'information sur une formation">Demande d'information sur une formation</option>
+                      <option value="Renseignements sur un centre">Renseignements sur un centre</option>
                       <option value="Aide à l'inscription">Aide à l'inscription</option>
                     </select>
                   </div>
@@ -269,9 +266,11 @@ export function ContactPage() {
                     )}
                   </div>
 
+                  {submitError && <p role="alert" className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800">{submitError}</p>}
+
                   <div className="pt-1">
                     <Button type="submit" variant="accent" size="lg" disabled={submitting}>
-                      {submitting ? 'Simulation en cours…' : 'Envoyer la demande'}
+                      {submitting ? 'Envoi en cours…' : 'Envoyer la demande'}
                     </Button>
                   </div>
                 </form>
@@ -283,7 +282,7 @@ export function ContactPage() {
               {institution && (
                 <div className="bg-white border border-[var(--color-border)] rounded-[var(--radius-lg)] p-6 space-y-4">
                   <h2 className="font-display font-bold text-lg text-[var(--color-brand-950)]">
-                    Direction générale (fictive)
+                    CPFPA Saint-Augustin
                   </h2>
                   <ul className="space-y-3 text-sm text-[var(--color-text-secondary)]">
                     <li className="flex items-start gap-3">
@@ -334,7 +333,7 @@ export function ContactPage() {
                       <p className="font-display font-semibold text-[var(--color-brand-950)]">
                         {centre.name}
                       </p>
-                      <p className="text-xs text-[var(--color-text-muted)]">{centre.address}</p>
+                      {centre.address && <p className="text-xs text-[var(--color-text-muted)]">{centre.address}</p>}
                       <p className="text-xs text-[var(--color-text-secondary)] tabular-nums">
                         {centre.phone} · {centre.email}
                       </p>
