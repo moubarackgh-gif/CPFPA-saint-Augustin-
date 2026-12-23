@@ -257,7 +257,7 @@ export function FeaturedCarousel({
               Découvrir
             </LinkButton>
             <LinkButton
-              to={buildRegistrationHref(formation.slug)}
+              to={buildRegistrationHref(formation.slug, undefined, formation.registrationUrl)}
               variant="accent"
               size="md"
               className="whitespace-nowrap shrink-0"
