@@ -170,6 +170,7 @@ export class SupabaseContentRepository implements ContentRepository {
     if (!setting) return institution;
     return {
       ...institution,
+      generalRegistrationUrl: setting.general_registration_url || '',
       contact: {
         ...institution.contact,
         phone: setting.phone || institution.contact.phone,
