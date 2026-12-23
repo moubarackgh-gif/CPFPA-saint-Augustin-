@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, Check, Copy, MapPin, MessageCircle } from 'lucid
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { APP_ROUTES, buildRegistrationHref } from '../../app/routes';
+import autoEcoleImage from '../../assets/images/formation_auto_ecole_1797911879525.jpg';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { trackEvent } from '../analytics/analyticsService';
 import {
@@ -149,7 +150,7 @@ export function FormationDetailPage() {
             <div className="lg:col-span-8 space-y-10">
               <div className="aspect-[16/9] rounded-[var(--radius-xl)] overflow-hidden bg-[var(--color-brand-900)] border border-[var(--color-border)]">
                 <ImageWithFallback
-                  src={formation.imageUrl}
+                  src={formation.category === 'Auto-école' ? autoEcoleImage : formation.imageUrl}
                   alt={formation.imageAlt}
                   loading="eager"
                   fallbackTitle={formation.title}
@@ -274,7 +275,7 @@ export function FormationDetailPage() {
                   size="lg"
                   className="w-full"
                 >
-                  S'inscrire à cette formation
+                  {formation.category === 'Auto-école' ? 'Demander les modalités' : "S'inscrire à cette formation"}
                 </LinkButton>
                 <LinkButton
                   to={APP_ROUTES.contact}
