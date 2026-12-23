@@ -64,7 +64,7 @@ function NotFoundPage() {
         Page introuvable
       </h1>
       <p className="text-base text-[var(--color-text-secondary)] max-w-md mx-auto">
-        L'adresse demandée ne correspond à aucune page du site de l'Institut Horizon Formation.
+        L'adresse demandée ne correspond à aucune page du site du CPFPA Saint-Augustin.
       </p>
       <div className="pt-2">
         <LinkButton to={APP_ROUTES.home} variant="primary" size="md">
