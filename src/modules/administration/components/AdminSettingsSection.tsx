@@ -15,8 +15,8 @@ export function AdminSettingsSection({ user }: Props) {
       </section>
       <section className="bg-white border border-[var(--color-border)] rounded-[var(--radius-lg)] p-6 space-y-3">
         <div className="flex items-center gap-2"><Database className="w-5 h-5 text-[var(--color-brand-800)]"/><h2 className="font-display font-semibold text-base">Connexion aux données</h2></div>
-        <p className="text-sm text-[var(--color-text-secondary)]">Supabase : {runtime.supabaseReady ? 'configuré' : 'non configuré'} · Source publique actuelle : {runtime.usingDemoData ? 'démonstration' : 'Supabase'}.</p>
-        <p className="text-xs text-[var(--color-text-muted)]">Les formulaires administratifs connectés écrivent dans les tables Supabase avec la session du compte. Le site public reste en démonstration tant que les contenus officiels n’ont pas été validés et publiés.</p>
+        <p className="text-sm text-[var(--color-text-secondary)]">Supabase : {runtime.supabaseReady ? 'configuré' : 'non configuré'}</p>
+        <p className="text-xs text-[var(--color-text-muted)]">Les contenus affichés sur le site public sont lus depuis Supabase. Les modifications autorisées depuis cet espace sont enregistrées dans la base de données.</p>
         {runtime.warnings.map((warning) => <p key={warning} className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded p-3">{warning}</p>)}
       </section>
       <section className="bg-white border border-[var(--color-border)] rounded-[var(--radius-lg)] p-6 space-y-3">
@@ -24,7 +24,7 @@ export function AdminSettingsSection({ user }: Props) {
         <ul className="space-y-2 text-sm text-[var(--color-text-secondary)] list-disc pl-5">
           <li>Pas de création publique de comptes administrateurs : les comptes sont créés directement dans Supabase Auth.</li>
           <li>Le rôle et le statut actif sont contrôlés côté base de données par les politiques RLS.</li>
-          <li>La double authentification n’est pas exigée actuellement, conformément au choix de la direction.</li>
+          <li>Les exigences de double authentification dépendent des paramètres de sécurité configurés dans Supabase Auth.</li>
           <li>Aucune clé secrète ou service_role n’est présente dans le navigateur.</li>
           <li>Les actions sensibles et publications sont consignées dans le journal d’audit.</li>
           <li>Le code source, l’architecture et les paramètres privés d’infrastructure ne sont pas modifiables depuis ce panel.</li>
