@@ -26,6 +26,5 @@ export interface AppRuntimeConfig {
 export interface ConfigurationStatus {
   mode: AppEnvironment;
   supabaseReady: boolean;
-  usingDemoData: boolean;
   warnings: string[];
 }
