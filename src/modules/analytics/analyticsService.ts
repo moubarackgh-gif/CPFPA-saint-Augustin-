@@ -1,5 +1,4 @@
 import { appConfig } from '../../app/config';
-import { supabaseClient } from '../../lib/supabaseClient';
 import type {
   AdminDashboardSnapshot,
   AnalyticsPeriod,
@@ -27,7 +26,7 @@ async function persistAnalyticsEvent(event: AnalyticsEvent) {
     : event.name === 'formation_view' && typeof event.payload?.slug === 'string'
       ? `/formations/${event.payload.slug.slice(0, 160)}`
       : '/';
-  if (path.startsWith('/administration') || path.startsWith('/directeurgénéral') || path.startsWith('/inscription-demo')) return;
+  if (path.startsWith('/administration') || path.startsWith('/directeurgénéral')) return;
   const ua = typeof navigator === 'undefined' ? '' : navigator.userAgent;
   const device_kind = /tablet|ipad/i.test(ua) ? 'Tablette' : /mobile|android|iphone/i.test(ua) ? 'Mobile' : 'Ordinateur';
   try {
@@ -65,10 +64,6 @@ export function trackEvent(
   };
 
   void persistAnalyticsEvent(event);
-
-  if (appConfig.analyticsEnabled && import.meta.env.DEV) {
-    void event;
-  }
 
   return event;
 }
@@ -144,7 +139,7 @@ function summarizeEvents(events: StoredAnalyticsEvent[]): PeriodSummaryMetrics {
   }
 
   // Estimation indicative des visiteurs à partir des pages vues (sans identifiant individuel).
-  const visitors = pageViews;
+  const visitors = pageViews; // Identifiants individuels non collectés : ce compteur représente les consultations.
 
   return {
     visitors,
@@ -323,10 +318,10 @@ export function computeDashboardSnapshot(
     comparisonLabel: win.comparisonLabel,
     current: summarizeEvents(currentEvents),
     previous: summarizeEvents(prevEvents),
-    todayVisitors: todayViews === 0 ? 0 : Math.max(1, Math.round(todayViews / 1.35)),
-    weekVisitors: weekViews === 0 ? 0 : Math.max(1, Math.round(weekViews / 1.35)),
-    monthVisitors: monthViews === 0 ? 0 : Math.max(1, Math.round(monthViews / 1.35)),
-    yearVisitors: yearViews === 0 ? 0 : Math.max(1, Math.round(yearViews / 1.35)),
+    todayVisitors: todayViews,
+    weekVisitors: weekViews,
+    monthVisitors: monthViews,
+    yearVisitors: yearViews,
     topPages: countBy(pageEvents, (ev) => ev.path).slice(0, 6),
     topFormations: countBy(formationEvents, (ev) => ev.formationTitle ?? null).slice(0, 6),
     deviceBreakdown: buildBreakdown(currentEvents, 'device'),
