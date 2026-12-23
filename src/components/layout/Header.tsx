@@ -37,7 +37,7 @@ export function Header() {
           />
           <span className="flex min-w-0 flex-col self-stretch justify-end leading-tight max-w-[min(68vw,420px)] pb-0.5">
             <span className="mb-1 text-[7px] sm:text-[9px] md:text-[10px] font-semibold tracking-[0.08em] leading-tight text-[var(--color-text-secondary)] whitespace-nowrap">
-              FORMATION • COMPÉTENCES
+              FORMATION • PROFESSIONNALISME • COMPÉTENCES
             </span>
             <span className="font-display font-bold text-[10px] sm:text-sm md:text-base tracking-tight leading-tight text-[var(--color-brand-900)] whitespace-nowrap">
               CPFPA SAINT AUGUSTIN
