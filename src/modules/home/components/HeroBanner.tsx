@@ -1,5 +1,5 @@
 import { ArrowRight, GraduationCap } from 'lucide-react';
-import { APP_ROUTES, buildRegistrationHref } from '../../../app/routes';
+import { APP_ROUTES } from '../../../app/routes';
 import type { InstitutionInfo } from '../../../types/domain';
 import { LinkButton } from '../../../components/ui/Button';
 import { ImageWithFallback } from '../../../components/ui/ImageWithFallback';
@@ -31,7 +31,7 @@ export function HeroBanner({ institution }: HeroBannerProps) {
             {institution.heroSummary}
           </p>
           <div className="pt-2 flex flex-wrap items-center gap-3">
-            <LinkButton to={buildRegistrationHref()} variant="accent" size="lg"
+            <LinkButton to={APP_ROUTES.formations} variant="accent" size="lg"
               className="!bg-[#FFB52E] !text-[#10243F] hover:!bg-[#ffc65b]">
               S'inscrire maintenant <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </LinkButton>

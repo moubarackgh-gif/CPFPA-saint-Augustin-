@@ -117,14 +117,14 @@ export function HomePage() {
       <HeroBanner institution={data.institution} />
       <FeaturedCarousel formations={data.featured} centres={data.centres} />
       {data.advantages.length > 0 && <WhyChooseUs items={data.advantages} />}
+      <InstitutionPreview institution={data.institution} />
       <CentresPreview centres={data.centres} formations={data.formations} />
       <AutoEcoleSpotlight formations={data.formations} />
-      <InstitutionPreview institution={data.institution} />
       {data.announcements.length > 0 && <AnnouncementsSection announcements={data.announcements} />}
       {appConfig.showTestimonialsSection && data.testimonials.length > 0 && (
         <TestimonialsSection testimonials={data.testimonials} />
       )}
-      <FinalCta registrationUrl={data.institution.generalRegistrationUrl} />
+      <FinalCta />
       {data.faq.length > 0 && <FaqSection items={data.faq} />}
     </>
   );
