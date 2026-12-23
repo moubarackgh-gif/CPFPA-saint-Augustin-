@@ -11,7 +11,7 @@ import {
 
 interface Props { user: AdminUser; storeVersion: number; }
 const emptyFields: EditableFormationFields = {
-  title: '', shortDescription: '', fullDescription: '', duration: '', tuitionLabel: '',
+  title: '', shortDescription: '', fullDescription: '', duration: '', durationMonths: 1, tuitionLabel: '',
   nextSessionDate: '', registrationDeadline: '', availability: 'Bientôt disponible',
   registrationUrl: '', requiredLevel: '', requiredEquipment: '', registrationFeeXof: 0,
   uniformFeeXof: 0, admissionRequirementsText: '', objectivesText: '',
@@ -40,6 +40,7 @@ function fieldsFrom(row: AdminFormationRow): EditableFormationFields {
     imageAlt: row.draft_payload?.imageAlt ?? row.image_alt,
     additionalFeesText: row.draft_payload?.additionalFeesText ?? (row.additional_fees ?? []).map((fee) => `${fee.label}|${fee.amount_xof}`).join('\n'),
     duration: row.draft_payload?.duration ?? row.duration,
+    durationMonths: row.draft_payload?.durationMonths ?? row.duration_months,
     tuitionLabel: row.draft_payload?.tuitionLabel ?? row.tuition_label,
     nextSessionDate: row.draft_payload?.nextSessionDate ?? row.next_session_date,
     registrationDeadline: row.draft_payload?.registrationDeadline ?? row.registration_deadline,
@@ -144,6 +145,7 @@ export function AdminFormationsSection({ user, storeVersion }: Props) {
             <label className="block text-sm font-medium space-y-1.5">Description détaillée<textarea rows={5} value={form.fullDescription ?? ''} onChange={(e) => setForm({...form,fullDescription:e.target.value})} className="w-full px-3 py-2 rounded border"/></label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label className="text-sm font-medium space-y-1.5">Durée<input value={form.duration} onChange={(e) => setForm({...form,duration:e.target.value})} className="w-full min-h-[42px] px-3 rounded border"/></label>
+              <label className="text-sm font-medium space-y-1.5">Durée (en mois)<input type="number" min="1" value={form.durationMonths ?? 1} onChange={(e)=>setForm({...form,durationMonths:Number(e.target.value)})} className="w-full min-h-[42px] px-3 rounded border"/></label>
               <label className="text-sm font-medium space-y-1.5">Tarif officiel<input value={form.tuitionLabel} onChange={(e) => setForm({...form,tuitionLabel:e.target.value})} className="w-full min-h-[42px] px-3 rounded border"/></label>
               <label className="text-sm font-medium space-y-1.5">Prochaine rentrée<input value={form.nextSessionDate} onChange={(e) => setForm({...form,nextSessionDate:e.target.value})} className="w-full min-h-[42px] px-3 rounded border"/></label>
               <label className="text-sm font-medium space-y-1.5">Date limite d’inscription<input value={form.registrationDeadline} onChange={(e) => setForm({...form,registrationDeadline:e.target.value})} className="w-full min-h-[42px] px-3 rounded border"/></label>
