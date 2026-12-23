@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { APP_ROUTES, buildRegistrationHref } from '../../../app/routes';
+import autoEcoleImage from '../../../assets/images/formation_auto_ecole_1797911879525.jpg';
 import type { Formation, TrainingCentre } from '../../../types/domain';
 import { LinkButton } from '../../../components/ui/Button';
 import { ImageWithFallback } from '../../../components/ui/ImageWithFallback';
@@ -24,7 +25,7 @@ export function FormationCard({ formation, centresById }: FormationCardProps) {
     <article className="bg-white border border-[var(--color-border)] rounded-[var(--radius-lg)] overflow-hidden shadow-[var(--shadow-card)] flex flex-col h-full">
       <div className="aspect-[16/10] bg-[var(--color-brand-900)]">
         <ImageWithFallback
-          src={formation.imageUrl}
+          src={formation.category === 'Auto-école' ? autoEcoleImage : formation.imageUrl}
           alt={formation.imageAlt}
           fallbackTitle={formation.title}
           className="w-full h-full object-cover object-center"
@@ -93,7 +94,7 @@ export function FormationCard({ formation, centresById }: FormationCardProps) {
             variant="accent"
             size="sm"
           >
-            S'inscrire
+            {formation.category === 'Auto-école' ? 'Demander les modalités' : "S'inscrire"}
           </LinkButton>
         </div>
       </div>
