@@ -20,8 +20,7 @@ const clampedInterval =
     : 3;
 
 const rawDataSource = (import.meta.env.VITE_DATA_SOURCE ?? '').trim();
-const dataSource: DataSourceMode =
-  rawDataSource === 'supabase' || import.meta.env.PROD ? 'supabase' : 'demo';
+const dataSource: DataSourceMode = 'supabase';
 
 const externalUrl = (import.meta.env.VITE_REGISTRATION_PLATFORM_URL ?? '').trim();
 const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL ?? '').trim() || undefined;
@@ -34,8 +33,7 @@ export const appConfig: AppRuntimeConfig = {
   carouselDefaultIntervalSeconds: clampedInterval,
   carouselMaxIntervalSeconds: 5,
   externalRegistrationEnabled: externalUrl.length > 0,
-  externalRegistrationBaseUrl:
-    externalUrl || 'https://inscription-demo.horizon-formation.example',
+  externalRegistrationBaseUrl: externalUrl,
   externalRegistrationApiEnabled: import.meta.env.VITE_REGISTRATION_API_ENABLED === 'true',
   supabaseUrl,
   supabaseAnonKey,
@@ -55,7 +53,7 @@ export function getConfigurationStatus(): ConfigurationStatus {
 
   if (appConfig.dataSource === 'supabase' && !supabaseReady) {
     warnings.push(
-      'VITE_DATA_SOURCE est défini sur "supabase", mais VITE_SUPABASE_URL ou VITE_SUPABASE_PUBLISHABLE_KEY est manquant. Le site bascule en mode démonstration.',
+      'La configuration Supabase est incomplète. Les données officielles ne peuvent pas être chargées.',
     );
   }
 
@@ -67,14 +65,14 @@ export function getConfigurationStatus(): ConfigurationStatus {
 
   if (appConfig.appEnv === 'production' && !appConfig.externalRegistrationEnabled) {
     warnings.push(
-      'VITE_REGISTRATION_PLATFORM_URL n’est pas configuré : les boutons d’inscription pointent vers la page de démonstration.',
+      'Aucun lien officiel d’inscription externe n’est configuré : les boutons orientent les candidats vers la page Contact.',
     );
   }
 
   return {
     mode: appConfig.appEnv,
     supabaseReady,
-    usingDemoData: !supabaseReady || appConfig.dataSource === 'demo',
+    usingDemoData: false,
     warnings,
   };
 }
