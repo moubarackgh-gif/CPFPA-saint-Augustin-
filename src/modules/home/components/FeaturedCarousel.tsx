@@ -2,7 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FocusEvent, KeyboardEvent, TouchEvent } from 'react';
 import { APP_ROUTES, buildRegistrationHref } from '../../../app/routes';
-import { getDemoStore, subscribeDemoStore } from '../../../repositories/demo/demoStore';
+import { appConfig } from '../../../app/config';
 import type { Formation, TrainingCentre } from '../../../types/domain';
 import { clampCarouselInterval } from '../../../utils/validation';
 import { LinkButton } from '../../../components/ui/Button';
@@ -30,7 +30,7 @@ export function FeaturedCarousel({
   const [direction, setDirection] = useState<SlideDirection>('next');
   const [intervalSeconds, setIntervalSeconds] = useState(() =>
     clampCarouselInterval(
-      configuredIntervalSeconds ?? getDemoStore().carousel.intervalSeconds,
+      configuredIntervalSeconds ?? appConfig.carouselDefaultIntervalSeconds,
     ),
   );
   const [isHovered, setIsHovered] = useState(false);
@@ -50,14 +50,6 @@ export function FeaturedCarousel({
       const nextInterval = clampCarouselInterval(configuredIntervalSeconds);
       setIntervalSeconds((prev) => (prev === nextInterval ? prev : nextInterval));
     }
-  }, [configuredIntervalSeconds]);
-
-  useEffect(() => {
-    return subscribeDemoStore(() => {
-      if (configuredIntervalSeconds !== undefined) return;
-      const nextInterval = clampCarouselInterval(getDemoStore().carousel.intervalSeconds);
-      setIntervalSeconds((prev) => (prev === nextInterval ? prev : nextInterval));
-    });
   }, [configuredIntervalSeconds]);
 
   useEffect(() => {
