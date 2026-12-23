@@ -8,7 +8,10 @@ import type {
 
 export const FORMATION_CATEGORIES: Array<FormationCategory | 'Toutes'> = [
   'Toutes',
+  'Auto-école',
   'Formation professionnelle',
+  'Parascolaire',
+  'Préformation',
 ];
 
 export const AVAILABILITY_OPTIONS: Array<AvailabilityStatus | 'Toutes'> = [
