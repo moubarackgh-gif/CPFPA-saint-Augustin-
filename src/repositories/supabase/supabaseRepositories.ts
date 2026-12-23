@@ -210,7 +210,7 @@ export class SupabaseContentRepository implements ContentRepository {
     return rows.map((row) => ({
       id: row.id, authorName: row.author_name, role: row.role,
       programLabel: row.program_label, centreLabel: row.centre_label,
-      quote: row.quote, isFictionalDemo: false,
+      quote: row.quote,
     }));
   }
 
