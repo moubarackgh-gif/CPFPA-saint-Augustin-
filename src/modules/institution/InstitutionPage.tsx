@@ -6,7 +6,6 @@ import { contentService } from '../../services/contentService';
 import type { AdvantageItem, InstitutionInfo } from '../../types/domain';
 import { Breadcrumb } from '../../components/ui/Breadcrumb';
 import { LinkButton } from '../../components/ui/Button';
-import { DemoNoticeBanner } from '../../components/ui/DemoNoticeBanner';
 import { ImageWithFallback } from '../../components/ui/ImageWithFallback';
 
 export function InstitutionPage() {
@@ -58,7 +57,6 @@ export function InstitutionPage() {
 
       <section className="site-section">
         <div className="site-container space-y-14">
-          <DemoNoticeBanner />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
             <div className="lg:col-span-6 aspect-[16/10] lg:aspect-auto rounded-[var(--radius-xl)] overflow-hidden border border-[var(--color-border)] bg-[var(--color-brand-900)]">
@@ -104,7 +102,7 @@ export function InstitutionPage() {
           {/* Domaines */}
           <div className="space-y-6 pt-8 border-t border-[var(--color-border)]">
             <h2 className="font-display font-bold text-2xl text-[var(--color-brand-950)]">
-              Nos quatre domaines d'intervention
+              Nos domaines de formation
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {institution.trainingDomains.map((domain, idx) => (
@@ -136,9 +134,9 @@ export function InstitutionPage() {
           </div>
 
           {/* Engagements */}
-          <div className="space-y-6 pt-8 border-t border-[var(--color-border)]">
+          {advantages.length > 0 && <div className="space-y-6 pt-8 border-t border-[var(--color-border)]">
             <h2 className="font-display font-bold text-2xl text-[var(--color-brand-950)]">
-              Nos engagements de démonstration
+              Nos engagements
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {advantages.map((adv) => (
@@ -158,7 +156,7 @@ export function InstitutionPage() {
                 </div>
               ))}
             </div>
-          </div>
+          </div>}
 
           <div className="bg-[var(--color-brand-50)] border border-[var(--color-border)] rounded-[var(--radius-xl)] p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div className="space-y-1.5 max-w-xl">
@@ -166,7 +164,7 @@ export function InstitutionPage() {
                 Découvrir nos centres ou démarrer votre inscription
               </h2>
               <p className="text-sm text-[var(--color-text-secondary)]">
-                Notre site fonctionne en autonomie et oriente les candidats vers la plateforme d'inscription existante.
+                Consultez les formations et contactez l’établissement pour connaître les modalités d’inscription.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
