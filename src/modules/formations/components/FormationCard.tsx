@@ -89,7 +89,7 @@ export function FormationCard({ formation, centresById }: FormationCardProps) {
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </LinkButton>
           <LinkButton
-            to={buildRegistrationHref(formation.slug)}
+            to={buildRegistrationHref(formation.slug, undefined, formation.registrationUrl)}
             variant="accent"
             size="sm"
           >
