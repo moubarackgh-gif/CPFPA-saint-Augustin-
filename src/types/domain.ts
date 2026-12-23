@@ -152,5 +152,5 @@ export interface ContactSubmissionResult {
   success: boolean;
   referenceId: string;
   submittedAt: string;
-  mode: 'demo' | 'supabase';
+  mode: 'supabase';
 }
