@@ -20,6 +20,7 @@ export interface EditableFormationFields {
   title?: string;
   shortDescription: string;
   duration: string;
+  durationMonths?: number;
   tuitionLabel: string;
   nextSessionDate: string;
   registrationDeadline: string;
