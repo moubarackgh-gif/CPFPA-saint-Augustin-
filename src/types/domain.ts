@@ -17,6 +17,11 @@ export interface Formation {
   durationMonths: number;
   tuitionLabel: string;
   tuitionAmountXof: number;
+  registrationFeeXof?: number;
+  uniformFeeXof?: number;
+  requiredLevel?: string;
+  requiredEquipment?: string;
+  additionalFees?: Array<{ label: string; amountXof: number }>;
   nextSessionDate: string;
   registrationDeadline: string;
   centreIds: string[];
