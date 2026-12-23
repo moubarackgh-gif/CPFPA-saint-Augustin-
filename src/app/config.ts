@@ -7,7 +7,7 @@ import type {
 
 const rawEnv = (import.meta.env.VITE_APP_ENV ?? '').trim();
 const appEnv: AppEnvironment =
-  rawEnv === 'production' || rawEnv === 'development' || rawEnv === 'demo'
+  rawEnv === 'production' || rawEnv === 'development'
     ? rawEnv
     : import.meta.env.PROD
       ? 'production'
@@ -19,7 +19,6 @@ const clampedInterval =
     ? rawInterval
     : 3;
 
-const rawDataSource = (import.meta.env.VITE_DATA_SOURCE ?? '').trim();
 const dataSource: DataSourceMode = 'supabase';
 
 const externalUrl = (import.meta.env.VITE_REGISTRATION_PLATFORM_URL ?? '').trim();
@@ -72,7 +71,6 @@ export function getConfigurationStatus(): ConfigurationStatus {
   return {
     mode: appConfig.appEnv,
     supabaseReady,
-    usingDemoData: false,
     warnings,
   };
 }
