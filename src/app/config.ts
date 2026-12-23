@@ -10,7 +10,7 @@ const appEnv: AppEnvironment =
   rawEnv === 'production' || rawEnv === 'development' || rawEnv === 'demo'
     ? rawEnv
     : import.meta.env.PROD
-      ? 'demo'
+      ? 'production'
       : 'development';
 
 const rawInterval = Number(import.meta.env.VITE_CAROUSEL_INTERVAL_SECONDS);
@@ -21,7 +21,7 @@ const clampedInterval =
 
 const rawDataSource = (import.meta.env.VITE_DATA_SOURCE ?? '').trim();
 const dataSource: DataSourceMode =
-  rawDataSource === 'supabase' ? 'supabase' : 'demo';
+  rawDataSource === 'supabase' || import.meta.env.PROD ? 'supabase' : 'demo';
 
 const externalUrl = (import.meta.env.VITE_REGISTRATION_PLATFORM_URL ?? '').trim();
 const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL ?? '').trim() || undefined;
