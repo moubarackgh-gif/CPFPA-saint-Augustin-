@@ -73,12 +73,7 @@ export function AdminStatisticsSection({ user, storeVersion }: AdminStatisticsSe
 
   const comparisonRows = [
     {
-      metric: 'Visiteurs estimés',
-      current: snapshot.current.visitors,
-      previous: snapshot.previous.visitors,
-    },
-    {
-      metric: 'Pages vues totales',
+      metric: 'Pages vues',
       current: snapshot.current.pageViews,
       previous: snapshot.previous.pageViews,
     },
@@ -225,7 +220,7 @@ export function AdminStatisticsSection({ user, storeVersion }: AdminStatisticsSe
         </>
       )}
 
-      <p className="text-xs text-[var(--color-text-muted)]">Les indicateurs ci-dessus proviennent des événements enregistrés dans Supabase. Les visiteurs sont estimés à partir des consultations ; les inscriptions confirmées restent indisponibles sans synchronisation avec la plateforme externe.</p>
+      <p className="text-xs text-[var(--color-text-muted)]">Les indicateurs ci-dessus proviennent des événements enregistrés dans Supabase. Les pages vues et clics sont comptabilisés séparément ; les inscriptions confirmées restent indisponibles sans synchronisation avec la plateforme externe.</p>
 
       {/* Outils de communication et de promotion */}
       <section className="bg-white border border-[var(--color-border)] rounded-[var(--radius-lg)] p-5 md:p-6 space-y-5">
