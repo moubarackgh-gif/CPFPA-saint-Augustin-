@@ -26,9 +26,9 @@ function resolveInitialCategory(param: string | null): FormationCategory | 'Tout
 
 export function FormationsCatalogPage() {
   useDocumentMeta({
-    title: 'Catalogue des formations — Institut Horizon Formation',
+    title: 'Catalogue des formations — CPFPA Saint-Augustin',
     description:
-      'Comparez nos formations : conduite automobile, triporteur, délégué médical, soutien scolaire, préformation et initiation à la gestion.',
+      'Découvrez les formations professionnelles du CPFPA Saint-Augustin dans les domaines de la santé, du secrétariat, de la mode, de la cuisine et de l’hôtellerie.',
   });
 
   const [searchParams, setSearchParams] = useSearchParams();
