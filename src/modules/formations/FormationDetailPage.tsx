@@ -228,7 +228,7 @@ export function FormationDetailPage() {
                   </dd>
                 </div>
                 <div className="py-3 flex items-baseline justify-between gap-4">
-                  <dt className="text-[var(--color-text-muted)]">Tarif indicatif</dt>
+                  <dt className="text-[var(--color-text-muted)]">Scolarité</dt>
                   <dd className="font-semibold text-[var(--color-brand-950)] tabular-nums text-right">
                     {formation.tuitionLabel}
                   </dd>
@@ -254,6 +254,7 @@ export function FormationDetailPage() {
                   </dd>
                 </div>
               </dl>
+              {formation.additionalFees?.length ? <div className="pt-3 border-t border-[var(--color-border)] space-y-2"><p className="text-xs font-semibold text-[var(--color-text-muted)]">Autres frais communiqués</p><ul className="space-y-1">{formation.additionalFees.map((fee) => <li key={fee.label} className="flex justify-between gap-3 text-xs"><span>{fee.label}</span><strong>{fee.amountXof.toLocaleString('fr-FR')} FCFA</strong></li>)}</ul><p className="text-[11px] text-[var(--color-text-muted)]">À confirmer auprès de l’établissement selon la filière.</p></div> : null}
 
               <div className="space-y-2.5 pt-2 border-t border-[var(--color-border)]">
                 <p className="text-xs font-medium text-[var(--color-text-muted)]">
