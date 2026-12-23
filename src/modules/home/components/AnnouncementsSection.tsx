@@ -8,13 +8,14 @@ interface AnnouncementsSectionProps {
 }
 
 export function AnnouncementsSection({ announcements }: AnnouncementsSectionProps) {
+  if (announcements.length === 0) return null;
   return (
     <section className="site-section bg-white border-b border-[var(--color-border)]">
       <div className="site-container space-y-10">
         <SectionHeader
           kicker="Actualités et annonces"
           title="Calendrier des inscriptions et temps forts"
-          description="Consultez les ouvertures de sessions, prochaines rentrées, dates limites et événements pédagogiques (calendrier fictif de démonstration)."
+          description="Consultez les informations et actualités publiées par l’établissement."
         />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
