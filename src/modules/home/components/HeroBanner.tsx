@@ -25,10 +25,10 @@ export function HeroBanner({ institution }: HeroBannerProps) {
             {institution.name}
           </p>
           <h1 className="font-display font-bold leading-[1.08] tracking-tight text-[clamp(2.15rem,4.5vw,3.8rem)] text-white">
-            Formez-vous aujourd’hui, préparez votre avenir.
+            Se former aujourd’hui, réussir demain.
           </h1>
           <p className="text-base sm:text-lg leading-relaxed text-white/90 max-w-[55ch]">
-            Auto-école, formation professionnelle et soutien scolaire : trouvez le parcours qui vous correspond.
+            Un établissement dédié à la formation et au développement des compétences, nous vous accompagnons avec des parcours adaptés à vos ambitions et à votre avenir professionnel.
           </p>
           <div className="pt-2 flex flex-wrap items-center gap-3">
             <LinkButton to={buildRegistrationHref()} variant="accent" size="lg"
