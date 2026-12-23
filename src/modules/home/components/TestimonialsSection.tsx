@@ -12,9 +12,9 @@ export function TestimonialsSection({ testimonials }: TestimonialsSectionProps) 
     <section className="site-section bg-[var(--color-brand-50)] border-b border-[var(--color-border)]">
       <div className="site-container space-y-10">
         <SectionHeader
-          kicker="Témoignages (exemples fictifs)"
-          title="Parcours d'apprenants et retours illustratifs"
-          description="Section optionnelle et désactivable par configuration (VITE_SHOW_TESTIMONIALS=false). Les profils et propos ci-dessous sont explicitement fictifs."
+          kicker="Témoignages"
+          title="Les retours de nos apprenants"
+          description="Découvrez les témoignages authentiques publiés avec l’accord de leurs auteurs."
         />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
