@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { APP_ROUTES, buildRegistrationHref } from '../../app/routes';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
-import { subscribeDemoStore } from '../../repositories/demo/demoStore';
 import { trackEvent } from '../analytics/analyticsService';
 import {
   buildFormationPublicUrl,
@@ -78,13 +77,8 @@ export function FormationDetailPage() {
       if (active) setLoading(false);
     });
 
-    const unsubscribe = subscribeDemoStore(() => {
-      load(false).catch(() => {});
-    });
-
     return () => {
       active = false;
-      unsubscribe();
     };
   }, [slug]);
 
@@ -150,8 +144,6 @@ export function FormationDetailPage() {
 
       <section className="site-section">
         <div className="site-container space-y-10">
-          <DemoNoticeBanner message="Les tarifs, dates de session, conditions d'admission et certifications présentés ci-dessous sont fictifs à des fins de démonstration." />
-
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             {/* Colonne principale */}
             <div className="lg:col-span-8 space-y-10">
@@ -277,7 +269,7 @@ export function FormationDetailPage() {
 
               <div className="space-y-3 pt-2">
                 <LinkButton
-                  to={buildRegistrationHref(formation.slug)}
+                  to={buildRegistrationHref(formation.slug, undefined, formation.registrationUrl)}
                   variant="accent"
                   size="lg"
                   className="w-full"
