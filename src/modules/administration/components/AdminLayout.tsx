@@ -18,7 +18,6 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { APP_ROUTES } from '../../../app/routes';
-import { DEMO_INSTITUTION } from '../../../data/demo/institution';
 import type { AdminUser } from '../../../types/admin';
 
 export type AdminSectionId =
@@ -105,7 +104,7 @@ export function AdminLayout({
             to={APP_ROUTES.home}
             className="font-display font-bold text-base tracking-tight text-white whitespace-nowrap"
           >
-            {DEMO_INSTITUTION.shortWordmark}
+            CPFPA SAINT AUGUSTIN
           </Link>
           <button
             type="button"
@@ -191,13 +190,6 @@ export function AdminLayout({
         </header>
 
         <main className="flex-1 p-4 md:p-8 max-w-[1280px] w-full mx-auto space-y-6">
-          {/* Bandeau permanent de transparence démonstration */}
-          <div className="rounded-[var(--radius-md)] border border-[var(--color-accent-100)] bg-[var(--color-accent-50)] px-4 py-2.5 text-xs text-[var(--color-accent-700)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <span>
-              <strong>Connexion sécurisée active :</strong> accès par Supabase Auth (e-mail et mot de passe). Formations, centres, FAQ, avantages, témoignages, carrousel, coordonnées, annonces, messages et journal sont reliés à Supabase. Les statistiques de fréquentation sont désormais lues depuis Supabase. Les inscriptions confirmées restent indisponibles tant que la plateforme externe n’est pas synchronisée.
-            </span>
-          </div>
-
           {children}
         </main>
       </div>
