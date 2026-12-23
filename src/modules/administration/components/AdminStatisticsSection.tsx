@@ -9,8 +9,8 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { DEMO_FORMATIONS } from '../../../data/demo/formations';
 import { computeDashboardSnapshot } from '../../analytics/analyticsService';
+import { listAdminFormations, type AdminFormationRow } from '../adminSupabaseRepository';
 import { listRealAnalyticsEvents } from '../../analytics/analyticsSupabaseRepository';
 import { exportAnalyticsPdfReport } from '../../analytics/pdfReportService';
 import {
@@ -20,7 +20,6 @@ import {
   copyTextToClipboard,
   getPublicSiteOrigin,
 } from '../../integrations/shareService';
-import { logAdminEvent } from '../../../repositories/demo/demoStore';
 import type { AdminUser, AnalyticsPeriod, StoredAnalyticsEvent } from '../../../types/admin';
 import { Button } from '../../../components/ui/Button';
 
@@ -31,7 +30,7 @@ interface AdminStatisticsSectionProps {
 
 export function AdminStatisticsSection({ user, storeVersion }: AdminStatisticsSectionProps) {
   const [period, setPeriod] = useState<AnalyticsPeriod>('30d');
-  const [simulateEmpty, setSimulateEmpty] = useState(false);
+  const [formations, setFormations] = useState<AdminFormationRow[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [events, setEvents] = useState<StoredAnalyticsEvent[]>([]);
   const [loadingEvents, setLoadingEvents] = useState(true);
@@ -40,9 +39,9 @@ export function AdminStatisticsSection({ user, storeVersion }: AdminStatisticsSe
   useEffect(() => {
     let active = true;
     setLoadingEvents(true);
-    listRealAnalyticsEvents()
-      .then((rows) => {
-        if (active) setEvents(rows);
+    Promise.all([listRealAnalyticsEvents(), listAdminFormations()])
+      .then(([rows, formationRows]) => {
+        if (active) { setEvents(rows); setFormations(formationRows.filter((item) => item.is_published)); }
       })
       .catch((error) => {
         if (active) setEventsError(error instanceof Error ? error.message : 'Impossible de charger les statistiques.');
@@ -54,8 +53,8 @@ export function AdminStatisticsSection({ user, storeVersion }: AdminStatisticsSe
   }, [storeVersion]);
 
   const snapshot = useMemo(
-    () => computeDashboardSnapshot(period, simulateEmpty ? [] : events),
-    [period, simulateEmpty, events],
+    () => computeDashboardSnapshot(period, events),
+    [period, events],
   );
 
   async function handleCopy(id: string, value: string) {
@@ -68,12 +67,8 @@ export function AdminStatisticsSection({ user, storeVersion }: AdminStatisticsSe
 
   function handleExport() {
     const fileName = exportAnalyticsPdfReport(snapshot);
-    logAdminEvent(
-      user,
-      `Rapport statistiques (${snapshot.periodLabel})`,
-      'export_pdf',
-      `Génération du rapport PDF : ${fileName}.`,
-    );
+    void user;
+    void fileName;
   }
 
   const comparisonRows = [
@@ -129,9 +124,6 @@ export function AdminStatisticsSection({ user, storeVersion }: AdminStatisticsSe
             <option value="year">Année (comparaison N-1 non dispo)</option>
           </select>
 
-          <Button variant="secondary" size="sm" onClick={() => setSimulateEmpty((v) => !v)}>
-            {simulateEmpty ? 'Afficher les données réelles' : 'Tester l’état vide'}
-          </Button>
 
           <Button variant="primary" size="sm" onClick={handleExport}>
             <FileDown className="w-4 h-4" aria-hidden="true" />
@@ -152,11 +144,6 @@ export function AdminStatisticsSection({ user, storeVersion }: AdminStatisticsSe
           <p className="text-sm text-[var(--color-text-secondary)] max-w-md mx-auto">
             Lorsqu’aucun événement n’est enregistré sur la période sélectionnée, cet état vide s’affiche au lieu d’inventer des résultats.
           </p>
-          {simulateEmpty && (
-            <Button variant="secondary" size="sm" onClick={() => setSimulateEmpty(false)}>
-              Revenir aux données de démonstration
-            </Button>
-          )}
         </div>
       ) : (
         <>
@@ -269,7 +256,7 @@ export function AdminStatisticsSection({ user, storeVersion }: AdminStatisticsSe
         </div>
 
         <div className="divide-y divide-[var(--color-border)] border-t border-[var(--color-border)]">
-          {DEMO_FORMATIONS.map((item) => (
+          {formations.map((item) => (
             <div
               key={item.id}
               className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-sm"
@@ -277,7 +264,7 @@ export function AdminStatisticsSection({ user, storeVersion }: AdminStatisticsSe
               <div>
                 <p className="font-medium text-[var(--color-brand-950)]">{item.title}</p>
                 <p className="text-xs text-[var(--color-text-muted)]">
-                  {item.category} · {item.duration}
+                  {item.category_label} · {item.duration}
                 </p>
               </div>
               <div className="flex items-center gap-2">
