@@ -1,4 +1,4 @@
--- Règles de sécurité Row Level Security (RLS) — Institut Horizon Formation
+-- Règles de sécurité Row Level Security (RLS) — CPFPA Saint-Augustin
 -- Appliquées côté serveur / base de données pour garantir les autorisations réelles.
 
 create or replace function public.is_authorized_admin()
