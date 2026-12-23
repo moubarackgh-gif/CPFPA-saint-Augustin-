@@ -5,14 +5,13 @@ import { centreService } from '../../services/centreService';
 import { formationService } from '../../services/formationService';
 import type { Formation, TrainingCentre } from '../../types/domain';
 import { Breadcrumb } from '../../components/ui/Breadcrumb';
-import { DemoNoticeBanner } from '../../components/ui/DemoNoticeBanner';
 import { CentreCard } from './components/CentreCard';
 
 export function CentresListPage() {
   useDocumentMeta({
-    title: 'Nos centres — Institut Horizon Formation',
+    title: 'Nos centres — CPFPA Saint-Augustin',
     description:
-      'Retrouvez les coordonnées, équipements et formations proposées à Cotonou, Porto-Novo et Abomey-Calavi.',
+      'Retrouvez les centres de formation du CPFPA Saint-Augustin et les formations qui y sont publiées.',
   });
 
   const [centres, setCentres] = useState<TrainingCentre[]>([]);
@@ -44,19 +43,19 @@ export function CentresListPage() {
             Nos centres de formation
           </h1>
           <p className="mt-3 text-base text-[var(--color-text-inverse-muted)] max-w-[65ch]">
-            L'Institut Horizon Formation accueille ses apprenants à Cotonou, Porto-Novo et Abomey-Calavi. Consultez les équipements et les formations disponibles dans chaque ville.
+            Consultez les centres présentés par le CPFPA Saint-Augustin et les formations qui y sont associées.
           </p>
         </div>
       </section>
 
       <section className="site-section">
         <div className="site-container space-y-8">
-          <DemoNoticeBanner />
-
           {loading ? (
             <div className="py-16 text-center text-sm text-[var(--color-text-muted)]">
               Chargement des centres…
             </div>
+          ) : centres.length === 0 ? (
+            <p className="py-12 text-center text-sm text-[var(--color-text-muted)]">Aucun centre publié pour le moment.</p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {centres.map((centre) => (
