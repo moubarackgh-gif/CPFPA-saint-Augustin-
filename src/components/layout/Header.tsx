@@ -2,7 +2,6 @@ import { Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { APP_ROUTES, MAIN_NAV_ITEMS, buildRegistrationHref } from '../../app/routes';
-import { DEMO_INSTITUTION } from '../../data/demo/institution';
 import { LinkButton } from '../ui/Button';
 
 // Remplacer uniquement cette URL pour changer le logo ultérieurement.
