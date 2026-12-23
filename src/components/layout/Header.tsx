@@ -5,6 +5,9 @@ import { APP_ROUTES, MAIN_NAV_ITEMS, buildRegistrationHref } from '../../app/rou
 import { DEMO_INSTITUTION } from '../../data/demo/institution';
 import { LinkButton } from '../ui/Button';
 
+// Remplacer uniquement cette URL pour changer le logo ultérieurement.
+const INSTITUTION_LOGO_URL = 'https://i.ibb.co/pBLQfKGq/file-000000004a44921091daa57dbd7f69b5.png';
+
 export function Header() {
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -21,12 +24,26 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[var(--color-border)]">
       <div className="site-container h-16 md:h-[72px] flex items-center justify-between gap-8">
-        {/* Zone 1 : Identité (élément texte unique) */}
+        {/* Zone 1 : Identité de l'établissement */}
         <Link
           to={APP_ROUTES.home}
-          className="font-display font-bold text-lg md:text-[19px] tracking-tight text-[var(--color-brand-900)] whitespace-nowrap shrink-0"
+          aria-label="CPFPA Saint-Augustin — Accueil"
+          className="flex items-center gap-2.5 min-w-0 shrink-0"
         >
-          {DEMO_INSTITUTION.shortWordmark}
+          <img
+            src={INSTITUTION_LOGO_URL}
+            alt=""
+            aria-hidden="true"
+            className="w-10 h-10 md:w-12 md:h-12 object-contain shrink-0"
+          />
+          <span className="flex min-w-0 flex-col leading-tight">
+            <span className="font-display font-bold text-sm md:text-base tracking-tight text-[var(--color-brand-900)] whitespace-nowrap">
+              CPFPA SAINT AUGUSTIN
+            </span>
+            <span className="mt-1 text-[9px] md:text-[10px] font-medium tracking-wide text-[var(--color-text-secondary)] whitespace-nowrap">
+              formation - professionnalisme - compétences
+            </span>
+          </span>
         </Link>
 
         {/* Zone 2 : Navigation principale bureau */}
