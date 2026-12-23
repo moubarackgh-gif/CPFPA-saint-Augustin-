@@ -187,7 +187,7 @@ export class SupabaseContentRepository implements ContentRepository {
   async getAnnouncements(): Promise<Announcement[]> {
     const rows = await request<Row[]>('announcements', {
       select: '*', status: 'eq.publie', order: 'publish_date.desc',
-      or: `end_date.is.null,end_date.gte.${new Date().toISOString().slice(0, 10)}`,
+      or: `(end_date.is.null,end_date.gte.${new Date().toISOString().slice(0, 10)})`,
     });
     return rows.map((row) => ({
       id: row.id, kind: row.kind, title: row.title, summary: row.summary,
