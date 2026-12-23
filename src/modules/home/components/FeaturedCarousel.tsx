@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FocusEvent, KeyboardEvent, TouchEvent } from 'react';
 import { APP_ROUTES, buildRegistrationHref } from '../../../app/routes';
@@ -33,7 +33,6 @@ export function FeaturedCarousel({
       configuredIntervalSeconds ?? getDemoStore().carousel.intervalSeconds,
     ),
   );
-  const [isUserPaused, setIsUserPaused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [hasFocus, setHasFocus] = useState(false);
   const [isTouching, setIsTouching] = useState(false);
@@ -142,7 +141,7 @@ export function FeaturedCarousel({
     if (total > 1) goToSlide((activeIndex - 1 + total) % total, 'prev');
   }, [activeIndex, goToSlide, total]);
 
-  const autoPlayActive = !isUserPaused && !isHovered && !hasFocus && !isTouching && !prefersReducedMotion && total > 1;
+  const autoPlayActive = !isHovered && !hasFocus && !isTouching && !prefersReducedMotion && total > 1;
 
   useEffect(() => {
     if (!autoPlayActive) return;
@@ -354,98 +353,6 @@ export function FeaturedCarousel({
             </div>
           </div>
 
-          {/* Barre de contrôle : indicateurs de position, pause/reprise et flèches */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex items-center gap-2.5 flex-wrap" role="tablist" aria-label="Choisir une formation">
-              {formations.map((item, idx) => {
-                const isActive = idx === safeActiveIndex;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    aria-label={`Afficher ${item.title} (${idx + 1}/${total})`}
-                    onClick={() =>
-                      goToSlide(idx, idx > safeActiveIndex ? 'next' : 'prev')
-                    }
-                    className={`relative flex items-center cursor-pointer bg-transparent min-h-[28px] py-2 transition-all duration-300 ${
-                      isActive ? 'w-14' : 'w-7'
-                    }`}
-                  >
-                    <span
-                      className={`block h-1.5 w-full rounded-full overflow-hidden ${
-                        isActive
-                          ? 'bg-[var(--color-brand-100)] border border-[var(--color-border-strong)]/70'
-                          : 'bg-[var(--color-border-strong)]/75 hover:bg-[var(--color-brand-700)]/60'
-                      }`}
-                    >
-                      {isActive && (
-                        <span
-                          key={`progress-${cycleKey}-${intervalSeconds}-${autoPlayActive}`}
-                          className={`block h-full w-full rounded-full bg-[var(--color-brand-900)] ${
-                            autoPlayActive ? 'carousel-progress-fill' : ''
-                          }`}
-                          style={
-                            autoPlayActive
-                              ? { animationDuration: `${intervalSeconds}s` }
-                              : undefined
-                          }
-                        />
-                      )}
-                    </span>
-                  </button>
-                );
-              })}
-              <span className="ml-1 text-xs font-medium text-[var(--color-text-muted)] tabular-nums">
-                {safeActiveIndex + 1} / {total}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                aria-pressed={isUserPaused}
-                aria-label={
-                  isUserPaused
-                    ? 'Reprendre le défilement automatique'
-                    : 'Mettre le défilement en pause'
-                }
-                onClick={() => setIsUserPaused((p) => !p)}
-                className="inline-flex items-center gap-2 h-11 px-3.5 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-white text-xs font-medium text-[var(--color-brand-900)] hover:bg-[var(--color-brand-50)] cursor-pointer transition-colors whitespace-nowrap shrink-0"
-              >
-                {isUserPaused ? (
-                  <>
-                    <Play className="w-4 h-4" aria-hidden="true" />
-                    <span>Reprendre</span>
-                  </>
-                ) : (
-                  <>
-                    <Pause className="w-4 h-4" aria-hidden="true" />
-                    <span>Pause</span>
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                aria-label="Formation précédente"
-                onClick={handlePrev}
-                className="inline-flex items-center justify-center w-11 h-11 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-white text-[var(--color-brand-900)] hover:bg-[var(--color-brand-50)] cursor-pointer transition-colors shrink-0"
-              >
-                <ChevronLeft className="w-5 h-5" aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
-                aria-label="Formation suivante"
-                onClick={handleNext}
-                className="inline-flex items-center justify-center w-11 h-11 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-white text-[var(--color-brand-900)] hover:bg-[var(--color-brand-50)] cursor-pointer transition-colors shrink-0"
-              >
-                <ChevronRight className="w-5 h-5" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
         </div>
 
         {/* Lien permanent sous le carrousel */}
