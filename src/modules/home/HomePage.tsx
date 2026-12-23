@@ -41,7 +41,7 @@ interface HomeDataState {
 
 export function HomePage() {
   useDocumentMeta({
-    title: 'Institut Horizon Formation — Formations et auto-école',
+    title: 'CPFPA SAINT AUGUSTIN — Formations et auto-école',
     description:
       "Développez vos compétences, construisez votre avenir. Auto-école, délégué médical, préformation, soutien scolaire et gestion à Cotonou, Porto-Novo et Abomey-Calavi.",
   });
@@ -115,7 +115,7 @@ export function HomePage() {
   if (!data) {
     return (
       <div className="site-container py-24 text-center text-sm text-[var(--color-text-muted)]">
-        Chargement de l'Institut Horizon Formation…
+        Chargement de l'CPFPA SAINT AUGUSTIN…
       </div>
     );
   }
