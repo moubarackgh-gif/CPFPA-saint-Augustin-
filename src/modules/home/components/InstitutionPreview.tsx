@@ -17,7 +17,7 @@ export function InstitutionPreview({ institution }: InstitutionPreviewProps) {
           <div className="lg:col-span-5 space-y-6">
             <SectionHeader
               kicker="L'établissement"
-              title="Une pédagogie structurée autour des métiers et de la mobilité"
+              title="Une pédagogie structurée autour des compétences et des métiers"
               description={institution.mission}
             />
             <div className="pt-1">
