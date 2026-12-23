@@ -86,7 +86,6 @@ export interface Testimonial {
   programLabel: string;
   centreLabel: string;
   quote: string;
-  isFictionalDemo: boolean;
 }
 
 export interface FaqItem {
