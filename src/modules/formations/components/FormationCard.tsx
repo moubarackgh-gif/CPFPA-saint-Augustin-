@@ -59,17 +59,23 @@ export function FormationCard({ formation, centresById }: FormationCardProps) {
               </dd>
             </div>
             <div className="flex items-baseline justify-between gap-4">
-              <dt className="text-xs text-[var(--color-text-muted)]">Prochaine rentrée</dt>
-              <dd className="font-medium text-[var(--color-brand-950)] tabular-nums">
-                {formation.nextSessionDate}
+              <dt className="text-xs text-[var(--color-text-muted)]">Scolarité</dt>
+              <dd className="font-medium text-[var(--color-brand-950)] tabular-nums text-right">
+                {formation.tuitionLabel}
               </dd>
             </div>
-            <div className="flex items-baseline justify-between gap-4">
+            {formation.nextSessionDate && <div className="flex items-baseline justify-between gap-4">
+              <dt className="text-xs text-[var(--color-text-muted)]">Prochaine rentrée</dt>
+              <dd className="font-medium text-[var(--color-brand-950)] tabular-nums text-right">
+                {formation.nextSessionDate}
+              </dd>
+            </div>}
+            {centreNames.length > 0 && <div className="flex items-baseline justify-between gap-4">
               <dt className="text-xs text-[var(--color-text-muted)]">Centres</dt>
               <dd className="text-right text-xs font-medium text-[var(--color-text-secondary)]">
                 {centreNames.join(', ')}
               </dd>
-            </div>
+            </div>}
           </dl>
         </div>
 
