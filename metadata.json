@@ -1,6 +1,6 @@
 {
   "name": "CPFPA SAINT AUGUSTIN",
-  "description": "Portail vitrine institutionnel de l'CPFPA SAINT AUGUSTIN : formations professionnelles, auto-école, délégué médical, parascolaire, préformation et trois centres de formation.",
+  "description": "Site vitrine du CPFPA Saint-Augustin : présentation de l'établissement, formations professionnelles, formation auto-école et centres.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
