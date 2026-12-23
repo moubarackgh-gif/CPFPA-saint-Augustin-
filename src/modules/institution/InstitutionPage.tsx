@@ -171,7 +171,7 @@ export function InstitutionPage() {
               <LinkButton to={APP_ROUTES.centres} variant="secondary" size="md">
                 Nos centres
               </LinkButton>
-              <LinkButton to={buildRegistrationHref()} variant="accent" size="md">
+              <LinkButton to={buildRegistrationHref(undefined, undefined, institution.generalRegistrationUrl)} variant="accent" size="md">
                 S'inscrire
               </LinkButton>
             </div>
