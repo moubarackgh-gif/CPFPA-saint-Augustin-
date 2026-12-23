@@ -67,16 +67,22 @@ function mapFormation(row: Row, featured: Map<string, Row>): Formation {
     scheduleSummary: row.schedule_summary ?? '',
     certificationLabel: row.certification_label ?? '',
     externalRegistrationSlug: row.slug,
+    registrationUrl: row.registration_url ?? '',
   };
 }
 
 async function getFormationRows(): Promise<Formation[]> {
-  const [rows, featureRows] = await Promise.all([
+  const [rows, featureRows, settings] = await Promise.all([
     request<Row[]>('formations', { select: '*,categories(label),formation_centres(centre_id)', is_published: 'eq.true', order: 'title.asc' }),
     request<Row[]>('featured_formations', { select: 'formation_id,is_enabled,display_order', is_enabled: 'eq.true', order: 'display_order.asc' }),
+    request<Row[]>('site_settings', { select: 'general_registration_url', id: 'eq.default', limit: '1' }),
   ]);
   const features = new Map(featureRows.map((row) => [row.formation_id, row]));
-  return rows.map((row) => mapFormation(row, features));
+  const generalRegistrationUrl = settings[0]?.general_registration_url ?? appConfig.externalRegistrationBaseUrl;
+  return rows.map((row) => mapFormation({
+    ...row,
+    registration_url: row.registration_url || generalRegistrationUrl || '',
+  }, features));
 }
 
 export class SupabaseFormationRepository implements FormationRepository {
