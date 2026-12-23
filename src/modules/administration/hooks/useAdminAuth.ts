@@ -19,7 +19,6 @@ function mapAdminUser(profile: AdminProfileRow, authUser: SupabaseAuthUser): Adm
     email: profile.email,
     role: profile.role,
     roleLabel: profile.role === 'directeur_general' ? 'Directeur général' : 'Éditeur autorisé',
-    mode: 'supabase',
     lastLoginAt: profile.last_login_at ?? authUser.last_sign_in_at ?? new Date().toISOString(),
   };
 }
