@@ -6,13 +6,14 @@ interface WhyChooseUsProps {
 }
 
 export function WhyChooseUs({ items }: WhyChooseUsProps) {
+  if (items.length === 0) return null;
   return (
     <section className="site-section bg-white border-b border-[var(--color-border)]">
       <div className="site-container space-y-10">
         <SectionHeader
           kicker="Pourquoi choisir l'établissement"
           title="Un cadre pensé pour progresser durablement"
-          description="Ces éléments présentent les engagements de démonstration de l'Institut Horizon Formation et seront remplacés par des données vérifiées avant publication."
+          description="Les points forts et engagements publiés par le CPFPA Saint-Augustin."
         />
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -32,9 +33,7 @@ export function WhyChooseUs({ items }: WhyChooseUsProps) {
                   {item.description}
                 </p>
               </div>
-              <p className="text-xs text-[var(--color-text-muted)] pt-3 border-t border-[var(--color-border)]">
-                {item.detailNote}
-              </p>
+              {item.detailNote && <p className="text-xs text-[var(--color-text-muted)] pt-3 border-t border-[var(--color-border)]">{item.detailNote}</p>}
             </article>
           ))}
         </div>
