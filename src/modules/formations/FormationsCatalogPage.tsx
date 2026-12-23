@@ -14,7 +14,6 @@ import type {
 } from '../../types/domain';
 import { Breadcrumb } from '../../components/ui/Breadcrumb';
 import { Button } from '../../components/ui/Button';
-import { DemoNoticeBanner } from '../../components/ui/DemoNoticeBanner';
 import { FormationCard } from './components/FormationCard';
 import { FormationFilters } from './components/FormationFilters';
 
@@ -119,15 +118,13 @@ export function FormationsCatalogPage() {
             Catalogue des formations
           </h1>
           <p className="mt-3 text-base text-[var(--color-text-inverse-muted)] max-w-[65ch]">
-            Filtrez nos parcours par catégorie, centre ou disponibilité. Les données sont chargées dynamiquement depuis la couche de services prête pour Supabase.
+            Filtrez nos parcours par catégorie, centre ou disponibilité. Les fiches officielles du CPFPA Saint-Augustin sont présentées avec leurs conditions et leurs modalités.
           </p>
         </div>
       </section>
 
       <section className="site-section">
         <div className="site-container space-y-8">
-          <DemoNoticeBanner />
-
           <FormationFilters
             search={search}
             category={category}
