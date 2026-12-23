@@ -54,7 +54,6 @@ export async function listRealAnalyticsEvents(): Promise<StoredAnalyticsEvent[]>
       formationTitle: row.formation_slug ?? undefined,
       device,
       region: row.approx_region ?? 'Non renseignée',
-      isDemoSeed: false,
     }];
   });
 }
