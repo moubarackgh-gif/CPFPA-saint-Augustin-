@@ -2,9 +2,12 @@ import { useEffect, useState } from 'react';
 import { MessageCircle } from 'lucide-react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { trackEvent } from '../../modules/analytics/analyticsService';
+import { buildOfficialWhatsappContactUrl } from '../../modules/integrations/shareService';
 import { Footer } from './Footer';
 import { Header } from './Header';
 import { contentService } from '../../services/contentService';
+
+const WHATSAPP_TOPIC = 'vos formations, les conditions d’inscription et les tarifs';
 
 export function SiteLayout() {
   const { pathname } = useLocation();
@@ -18,7 +21,11 @@ export function SiteLayout() {
   useEffect(() => {
     let active = true;
     contentService.getInstitution()
-      .then((institution) => { if (active) setWhatsappHref(institution.contact.whatsappHref); })
+      .then((institution) => {
+        if (active) {
+          setWhatsappHref(buildOfficialWhatsappContactUrl(institution.contact.whatsapp, WHATSAPP_TOPIC));
+        }
+      })
       .catch(() => {});
     return () => { active = false; };
   }, []);
@@ -35,7 +42,7 @@ export function SiteLayout() {
           href={whatsappHref}
           target="_blank"
           rel="noreferrer"
-          aria-label="Contacter l’assistant du CPFPA Saint-Augustin sur WhatsApp"
+          aria-label="Contacter le CPFPA Saint-Augustin sur WhatsApp"
           title="Contacter l’établissement sur WhatsApp"
           onClick={() => trackEvent('whatsapp_click', { path: pathname })}
           className="fixed bottom-5 right-5 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#25D366]"
