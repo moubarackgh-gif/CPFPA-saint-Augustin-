@@ -177,6 +177,7 @@ export async function publishFormation(
     method: 'PATCH',
     headers: { Prefer: 'return=minimal' },
     body: JSON.stringify({
+      title: fields.title?.trim(),
       short_description: fields.shortDescription,
       full_description: fields.fullDescription ?? '',
       required_level: fields.requiredLevel ?? '',
