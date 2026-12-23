@@ -15,7 +15,6 @@ import { formationService } from '../../services/formationService';
 import type { Formation, TrainingCentre } from '../../types/domain';
 import { Breadcrumb } from '../../components/ui/Breadcrumb';
 import { LinkButton } from '../../components/ui/Button';
-import { DemoNoticeBanner } from '../../components/ui/DemoNoticeBanner';
 import { ImageWithFallback } from '../../components/ui/ImageWithFallback';
 
 export function FormationDetailPage() {
@@ -28,11 +27,11 @@ export function FormationDetailPage() {
 
   useDocumentMeta({
     title: formation
-      ? `${formation.title} — Institut Horizon Formation`
-      : 'Formation — Institut Horizon Formation',
+      ? `${formation.title} — CPFPA Saint-Augustin`
+      : 'Formation — CPFPA Saint-Augustin',
     description: formation
       ? formation.shortDescription
-      : "Consultez les modalités, la durée et les centres associés à cette formation de l'Institut Horizon Formation.",
+      : "Consultez les modalités, la durée et les centres associés à cette formation du CPFPA Saint-Augustin.",
   });
 
   useEffect(() => {
@@ -220,6 +219,8 @@ export function FormationDetailPage() {
               </h2>
 
               <dl className="divide-y divide-[var(--color-border)] text-sm">
+                {formation.requiredLevel && <div className="py-3 flex items-baseline justify-between gap-4"><dt className="text-[var(--color-text-muted)]">Niveau requis</dt><dd className="font-semibold text-[var(--color-brand-950)] text-right">{formation.requiredLevel}</dd></div>}
+                {formation.registrationFeeXof ? <div className="py-3 flex items-baseline justify-between gap-4"><dt className="text-[var(--color-text-muted)]">Droit d'inscription</dt><dd className="font-semibold text-[var(--color-brand-950)]">{formation.registrationFeeXof.toLocaleString('fr-FR')} FCFA</dd></div> : null}
                 <div className="py-3 flex items-baseline justify-between gap-4">
                   <dt className="text-[var(--color-text-muted)]">Durée</dt>
                   <dd className="font-semibold text-[var(--color-brand-950)] tabular-nums">
@@ -232,18 +233,20 @@ export function FormationDetailPage() {
                     {formation.tuitionLabel}
                   </dd>
                 </div>
-                <div className="py-3 flex items-baseline justify-between gap-4">
+                {formation.uniformFeeXof ? <div className="py-3 flex items-baseline justify-between gap-4"><dt className="text-[var(--color-text-muted)]">Uniforme + T-shirt</dt><dd className="font-semibold text-[var(--color-brand-950)]">{formation.uniformFeeXof.toLocaleString('fr-FR')} FCFA</dd></div> : null}
+                {formation.requiredEquipment && <div className="py-3 flex items-baseline justify-between gap-4"><dt className="text-[var(--color-text-muted)]">Matériel obligatoire</dt><dd className="font-semibold text-[var(--color-brand-950)] text-right">{formation.requiredEquipment}</dd></div>}
+                {formation.nextSessionDate && <div className="py-3 flex items-baseline justify-between gap-4">
                   <dt className="text-[var(--color-text-muted)]">Prochaine rentrée</dt>
                   <dd className="font-medium text-[var(--color-brand-950)] tabular-nums">
                     {formation.nextSessionDate}
                   </dd>
-                </div>
-                <div className="py-3 flex items-baseline justify-between gap-4">
+                </div>}
+                {formation.registrationDeadline && <div className="py-3 flex items-baseline justify-between gap-4">
                   <dt className="text-[var(--color-text-muted)]">Date limite</dt>
                   <dd className="font-medium text-[var(--color-brand-950)] tabular-nums">
                     {formation.registrationDeadline}
                   </dd>
-                </div>
+                </div>}
                 <div className="py-3 flex items-baseline justify-between gap-4">
                   <dt className="text-[var(--color-text-muted)]">Disponibilité</dt>
                   <dd className="font-semibold text-[var(--color-brand-900)]">
