@@ -35,6 +35,7 @@ export interface Formation {
   scheduleSummary: string;
   certificationLabel: string;
   externalRegistrationSlug: string;
+  registrationUrl?: string;
   isDrivingSchoolHighlight?: boolean;
 }
 
