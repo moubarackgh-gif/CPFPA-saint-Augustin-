@@ -1,11 +1,10 @@
-import { DEMO_INSTITUTION } from '../../data/demo/institution';
 import { buildWhatsappHref } from '../../utils/validation';
 
 export function getPublicSiteOrigin(): string {
   if (typeof window !== 'undefined' && window.location.origin) {
     return window.location.origin;
   }
-  return 'https://horizon-formation.example';
+  return 'https://cpfpa-saint-augustin-site.pages.dev';
 }
 
 export function buildFormationPublicUrl(slug: string): string {
@@ -42,7 +41,7 @@ export function buildSiteWhatsappShareUrl(customMessage?: string): string {
   const url = getPublicSiteOrigin();
   const text =
     customMessage ??
-    `Découvrez les formations de l'${DEMO_INSTITUTION.name} (auto-école, délégué médical, préformation, parascolaire, gestion) : ${url}`;
+    `Découvrez les formations de l'${CPFPA Saint-Augustin} (auto-école, délégué médical, préformation, parascolaire, gestion) : ${url}`;
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
