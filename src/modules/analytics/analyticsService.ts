@@ -1,6 +1,5 @@
 import { appConfig } from '../../app/config';
 import { supabaseClient } from '../../lib/supabaseClient';
-import { getDemoStore, recordDemoAnalyticsEvent } from '../../repositories/demo/demoStore';
 import type {
   AdminDashboardSnapshot,
   AnalyticsPeriod,
@@ -66,40 +65,6 @@ export function trackEvent(
   };
 
   void persistAnalyticsEvent(event);
-
-  try {
-    if (name === 'page_view' && typeof payload?.path === 'string') {
-      // Évite de polluer les stats publiques lors de la navigation dans le back-office
-      if (!payload.path.startsWith('/administration') && !payload.path.startsWith('/directeurgénéral') && !payload.path.startsWith('/inscription-demo')) {
-        recordDemoAnalyticsEvent({
-          kind: 'page_view',
-          path: payload.path,
-        });
-      }
-    } else if (name === 'formation_view' && typeof payload?.slug === 'string') {
-      recordDemoAnalyticsEvent({
-        kind: 'formation_view',
-        path: `/formations/${payload.slug}`,
-        formationSlug: payload.slug,
-        formationTitle:
-          typeof payload.title === 'string' ? payload.title : payload.slug,
-      });
-    } else if (name === 'whatsapp_click') {
-      recordDemoAnalyticsEvent({
-        kind: 'whatsapp_click',
-        path: typeof payload?.path === 'string' ? payload.path : '/',
-        formationSlug:
-          typeof payload?.formationSlug === 'string' ? payload.formationSlug : undefined,
-      });
-    } else if (name === 'email_click') {
-      recordDemoAnalyticsEvent({
-        kind: 'email_click',
-        path: typeof payload?.path === 'string' ? payload.path : '/',
-      });
-    }
-  } catch {
-    // Le suivi ne bloque jamais l'interface visiteur
-  }
 
   if (appConfig.analyticsEnabled && import.meta.env.DEV) {
     void event;
@@ -178,8 +143,8 @@ function summarizeEvents(events: StoredAnalyticsEvent[]): PeriodSummaryMetrics {
     }
   }
 
-  // Estimation prudente de visiteurs uniques à partir des vues (1 visiteur ~ 1.35 pages en démo)
-  const visitors = pageViews === 0 ? 0 : Math.max(1, Math.round(pageViews / 1.35));
+  // Estimation indicative des visiteurs à partir des pages vues (sans identifiant individuel).
+  const visitors = pageViews;
 
   return {
     visitors,
@@ -311,10 +276,10 @@ function buildTrendSeries(events: StoredAnalyticsEvent[], period: AnalyticsPerio
 
 export function computeDashboardSnapshot(
   period: AnalyticsPeriod,
-  customEvents?: StoredAnalyticsEvent[],
+  customEvents: StoredAnalyticsEvent[] = [],
 ): AdminDashboardSnapshot {
   const now = new Date();
-  const events = customEvents ?? getDemoStore().analyticsEvents;
+  const events = customEvents;
   const win = getPeriodWindow(period, now);
   const dayMs = 86_400_000;
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
@@ -367,6 +332,6 @@ export function computeDashboardSnapshot(
     deviceBreakdown: buildBreakdown(currentEvents, 'device'),
     regionBreakdown: buildBreakdown(currentEvents, 'region').slice(0, 6),
     trendSeries: buildTrendSeries(currentEvents, period, now),
-    isDemoData: customEvents === undefined,
+    isDemoData: false,
   };
 }
