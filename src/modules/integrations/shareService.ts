@@ -41,19 +41,19 @@ export function buildSiteWhatsappShareUrl(customMessage?: string): string {
   const url = getPublicSiteOrigin();
   const text =
     customMessage ??
-    `Découvrez les formations de l'${CPFPA Saint-Augustin} (auto-école, délégué médical, préformation, parascolaire, gestion) : ${url}`;
+    `Découvrez les formations du CPFPA Saint-Augustin : ${url}`;
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
 export function buildFormationWhatsappShareUrl(title: string, slug: string, duration: string): string {
   const url = buildFormationPublicUrl(slug);
-  const text = `Formation « ${title} » (${duration}) à l'${DEMO_INSTITUTION.name}. Découvrir la fiche : ${url}`;
+  const text = `Formation « ${title} » (${duration}) au CPFPA Saint-Augustin. Découvrir la fiche : ${url}`;
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
 export function buildOfficialWhatsappContactUrl(phone: string, topic?: string): string {
   const msg = topic
-    ? `Bonjour l'${DEMO_INSTITUTION.name}, je souhaite des renseignements concernant : ${topic}.`
-    : `Bonjour l'${DEMO_INSTITUTION.name}, je souhaite des renseignements sur vos formations.`;
+    ? `Bonjour le CPFPA Saint-Augustin, je souhaite des renseignements concernant : ${topic}.`
+    : `Bonjour le CPFPA Saint-Augustin, je souhaite des renseignements sur vos formations.`;
   return buildWhatsappHref(phone, msg);
 }
