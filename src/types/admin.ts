@@ -24,6 +24,18 @@ export interface EditableFormationFields {
   registrationDeadline: string;
   availability: AvailabilityStatus;
   registrationUrl: string;
+  fullDescription?: string;
+  requiredLevel?: string;
+  requiredEquipment?: string;
+  registrationFeeXof?: number;
+  uniformFeeXof?: number;
+  admissionRequirementsText?: string;
+  objectivesText?: string;
+  scheduleSummary?: string;
+  certificationLabel?: string;
+  imageUrl?: string;
+  imageAlt?: string;
+  additionalFeesText?: string;
 }
 
 export interface ManagedFormationState {
