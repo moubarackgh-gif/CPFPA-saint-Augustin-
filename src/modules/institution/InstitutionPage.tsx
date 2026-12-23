@@ -11,9 +11,9 @@ import { ImageWithFallback } from '../../components/ui/ImageWithFallback';
 
 export function InstitutionPage() {
   useDocumentMeta({
-    title: "L'établissement — Institut Horizon Formation",
+    title: "L'établissement — CPFPA SAINT AUGUSTIN",
     description:
-      "Mission, vision, approche pédagogique et domaines de formation de l'Institut Horizon Formation.",
+      "Mission, vision, approche pédagogique et domaines de formation de CPFPA SAINT AUGUSTIN.",
   });
 
   const [institution, setInstitution] = useState<InstitutionInfo | null>(null);
