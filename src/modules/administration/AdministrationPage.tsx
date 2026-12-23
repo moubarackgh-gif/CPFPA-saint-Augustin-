@@ -22,7 +22,7 @@ import { AdminStatisticsSection } from './components/AdminStatisticsSection';
  */
 export function AdministrationPage() {
   useDocumentMeta({
-    title: 'Administration — Institut Horizon Formation',
+    title: 'Administration — CPFPA SAINT AUGUSTIN',
     description: 'Espace privé de gestion réservé aux administrateurs autorisés.',
     noIndex: true,
   });
