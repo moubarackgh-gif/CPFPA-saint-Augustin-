@@ -22,7 +22,7 @@ export function exportAnalyticsPdfReport(snapshot: AdminDashboardSnapshot): stri
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(17);
-  doc.text(CPFPA SAINT AUGUSTIN, margin, 15);
+  doc.text('CPFPA SAINT AUGUSTIN', margin, 15);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
@@ -125,7 +125,7 @@ export function exportAnalyticsPdfReport(snapshot: AdminDashboardSnapshot): stri
   doc.setTextColor(100, 116, 139);
   doc.setFontSize(8);
   doc.text(
-    `${DEMO_INSTITUTION.name} — Document administratif généré depuis le portail vitrine.`,
+    'CPFPA SAINT AUGUSTIN — Rapport d’activité du site officiel.',
     margin,
     284,
   );
