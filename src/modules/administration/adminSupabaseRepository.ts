@@ -8,7 +8,19 @@ export interface AdminFormationRow {
   title: string;
   category_label: string;
   short_description: string;
+  full_description: string;
   duration: string;
+  required_level: string;
+  required_equipment: string;
+  registration_fee_xof: number;
+  uniform_fee_xof: number;
+  additional_fees: Array<{ label: string; amount_xof: number }>;
+  admission_requirements: string[];
+  objectives: string[];
+  schedule_summary: string;
+  certification_label: string;
+  image_url: string;
+  image_alt: string;
   tuition_label: string;
   next_session_date: string;
   registration_deadline: string;
@@ -119,7 +131,7 @@ async function recordAudit(
 
 export async function listAdminFormations(): Promise<AdminFormationRow[]> {
   return adminRequest('formations', {
-    select: 'id,slug,title,short_description,duration,tuition_label,next_session_date,registration_deadline,availability,registration_url,is_published,draft_payload,categories(label)',
+    select: 'id,slug,title,short_description,full_description,duration,required_level,required_equipment,registration_fee_xof,uniform_fee_xof,additional_fees,admission_requirements,objectives,schedule_summary,certification_label,image_url,image_alt,tuition_label,next_session_date,registration_deadline,availability,registration_url,is_published,draft_payload,categories(label)',
     order: 'title.asc',
   }).then((rows: any[]) => rows.map((row) => ({
     ...row,
@@ -141,6 +153,20 @@ export async function saveFormationDraft(
   await recordAudit(user, 'brouillon', title, 'Brouillon de formation enregistré dans Supabase.');
 }
 
+function lines(value?: string) {
+  return (value ?? '').split(/\\r?\\n/).map((item) => item.trim()).filter(Boolean);
+}
+
+function parseAdditionalFees(value?: string) {
+  return lines(value).flatMap((line) => {
+    const [label, amount] = line.split('|');
+    const amountXof = Number((amount ?? '').replace(/[^0-9]/g, ''));
+    return label?.trim() && Number.isFinite(amountXof) && amountXof >= 0
+      ? [{ label: label.trim(), amount_xof: amountXof }]
+      : [];
+  });
+}
+
 export async function publishFormation(
   id: string,
   title: string,
@@ -152,6 +178,18 @@ export async function publishFormation(
     headers: { Prefer: 'return=minimal' },
     body: JSON.stringify({
       short_description: fields.shortDescription,
+      full_description: fields.fullDescription ?? '',
+      required_level: fields.requiredLevel ?? '',
+      required_equipment: fields.requiredEquipment ?? '',
+      registration_fee_xof: fields.registrationFeeXof ?? 0,
+      uniform_fee_xof: fields.uniformFeeXof ?? 0,
+      additional_fees: parseAdditionalFees(fields.additionalFeesText),
+      admission_requirements: lines(fields.admissionRequirementsText),
+      objectives: lines(fields.objectivesText),
+      schedule_summary: fields.scheduleSummary ?? '',
+      certification_label: fields.certificationLabel ?? '',
+      image_url: fields.imageUrl ?? '',
+      image_alt: fields.imageAlt ?? '',
       duration: fields.duration,
       tuition_label: fields.tuitionLabel,
       next_session_date: fields.nextSessionDate,
