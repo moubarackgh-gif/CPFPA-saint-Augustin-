@@ -38,11 +38,6 @@ const ContactPage = lazy(() =>
     default: m.ContactPage,
   })),
 );
-const RegistrationDemoPage = lazy(() =>
-  import('../modules/integrations/RegistrationDemoPage').then((m) => ({
-    default: m.RegistrationDemoPage,
-  })),
-);
 const AdministrationPage = lazy(() =>
   import('../modules/administration/AdministrationPage').then((m) => ({
     default: m.AdministrationPage,
@@ -101,7 +96,6 @@ export function AppRouter() {
               <Route path="/centres/:slug" element={<CentreDetailPage />} />
               <Route path={APP_ROUTES.institution} element={<InstitutionPage />} />
               <Route path={APP_ROUTES.contact} element={<ContactPage />} />
-              <Route path={APP_ROUTES.registrationDemo} element={<RegistrationDemoPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
