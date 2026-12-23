@@ -22,25 +22,25 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[var(--color-border)]">
-      <div className="site-container h-16 md:h-[72px] flex items-center justify-between gap-8">
+      <div className="site-container min-h-16 md:h-[72px] py-2 md:py-0 flex items-center justify-between gap-3 md:gap-8">
         {/* Zone 1 : Identité de l'établissement */}
         <Link
           to={APP_ROUTES.home}
           aria-label="CPFPA Saint-Augustin — Accueil"
-          className="flex items-center gap-2.5 min-w-0 shrink-0"
+          className="flex flex-1 lg:flex-none items-center gap-2 min-w-0"
         >
           <img
             src={INSTITUTION_LOGO_URL}
             alt=""
             aria-hidden="true"
-            className="w-10 h-10 md:w-12 md:h-12 object-contain shrink-0"
+            className="w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 object-contain shrink-0"
           />
-          <span className="flex min-w-0 flex-col leading-tight">
-            <span className="font-display font-bold text-sm md:text-base tracking-tight text-[var(--color-brand-900)] whitespace-nowrap">
+          <span className="flex min-w-0 flex-col leading-tight max-w-[180px]">
+            <span className="font-display font-bold text-[11px] sm:text-sm md:text-base tracking-tight leading-tight text-[var(--color-brand-900)]">
               CPFPA SAINT AUGUSTIN
             </span>
-            <span className="mt-1 text-[9px] md:text-[10px] font-medium tracking-wide text-[var(--color-text-secondary)] whitespace-nowrap">
-              formation - professionnalisme - compétences
+            <span className="mt-0.5 text-[8px] sm:text-[9px] md:text-[10px] font-medium tracking-[0.04em] leading-snug text-[var(--color-text-secondary)]">
+              FORMATION • PROFESSIONNALISME • COMPÉTENCES
             </span>
           </span>
         </Link>
