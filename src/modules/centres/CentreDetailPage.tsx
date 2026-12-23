@@ -10,7 +10,6 @@ import type { Formation, TrainingCentre } from '../../types/domain';
 import { Breadcrumb } from '../../components/ui/Breadcrumb';
 import { LinkButton } from '../../components/ui/Button';
 import { CentreArtwork } from '../../components/ui/CentreArtwork';
-import { DemoNoticeBanner } from '../../components/ui/DemoNoticeBanner';
 import { ImageWithFallback } from '../../components/ui/ImageWithFallback';
 
 export function CentreDetailPage() {
@@ -21,11 +20,11 @@ export function CentreDetailPage() {
 
   useDocumentMeta({
     title: centre
-      ? `${centre.name} — Institut Horizon Formation`
-      : 'Centre de formation — Institut Horizon Formation',
+      ? `${centre.name} — CPFPA Saint-Augustin`
+      : 'Centre de formation — CPFPA Saint-Augustin',
     description: centre
       ? centre.shortDescription
-      : "Coordonnées, horaires et formations disponibles dans ce centre de l'Institut Horizon Formation.",
+      : "Coordonnées, informations et formations publiées pour ce centre du CPFPA Saint-Augustin.",
   });
 
   useEffect(() => {
@@ -101,7 +100,7 @@ export function CentreDetailPage() {
             ]}
           />
           <p className="text-sm font-semibold text-[#f6be86] mb-2">
-            {centre.city} · {centre.district}
+            {centre.city}{centre.district ? ` · ${centre.district}` : ''}
           </p>
           <h1 className="font-display font-bold text-3xl md:text-4xl tracking-tight leading-tight">
             {centre.name}
@@ -114,8 +113,6 @@ export function CentreDetailPage() {
 
       <section className="site-section">
         <div className="site-container space-y-10">
-          <DemoNoticeBanner />
-
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-8 space-y-8">
               <div className="aspect-[16/9] rounded-[var(--radius-xl)] overflow-hidden border border-[var(--color-border)]">
@@ -153,11 +150,11 @@ export function CentreDetailPage() {
               <ul className="space-y-3.5 text-sm text-[var(--color-text-secondary)]">
                 <li className="flex items-start gap-3">
                   <MapPin className="w-4 h-4 mt-0.5 shrink-0 text-[var(--color-accent-600)]" aria-hidden="true" />
-                  <span>{centre.address}</span>
+                  {centre.address && <span>{centre.address}</span>}
                 </li>
                 <li className="flex items-start gap-3">
                   <Clock className="w-4 h-4 mt-0.5 shrink-0 text-[var(--color-accent-600)]" aria-hidden="true" />
-                  <span>{centre.openingHours}</span>
+                  {centre.openingHours && <span>{centre.openingHours}</span>}
                 </li>
                 <li className="flex items-center gap-3">
                   <Phone className="w-4 h-4 shrink-0 text-[var(--color-accent-600)]" aria-hidden="true" />
