@@ -1,16 +1,15 @@
 import { jsPDF } from 'jspdf';
-import { DEMO_INSTITUTION } from '../../data/demo/institution';
 import type { AdminDashboardSnapshot } from '../../types/admin';
 
 /**
  * Exporte un rapport mensuel / périodique des statistiques au format PDF.
- * Identifie explicitement les données de démonstration et l'état réel des inscriptions confirmées.
+ * Présente uniquement les indicateurs réels disponibles et signale les données non synchronisées.
  */
 export function exportAnalyticsPdfReport(snapshot: AdminDashboardSnapshot): string {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
   const now = new Date();
   const dateTag = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-  const fileName = `rapport-horizon-formation-${dateTag}.pdf`;
+  const fileName = `rapport-cpfpa-saint-augustin-${dateTag}.pdf`;
 
   const margin = 18;
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -23,7 +22,7 @@ export function exportAnalyticsPdfReport(snapshot: AdminDashboardSnapshot): stri
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(17);
-  doc.text(DEMO_INSTITUTION.name, margin, 15);
+  doc.text(CPFPA SAINT AUGUSTIN, margin, 15);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
@@ -33,28 +32,6 @@ export function exportAnalyticsPdfReport(snapshot: AdminDashboardSnapshot): stri
   });
 
   y = 44;
-
-  // Bandeau d'avertissement données fictives
-  if (snapshot.isDemoData) {
-    doc.setFillColor(251, 241, 230);
-    doc.rect(margin, y, pageWidth - margin * 2, 14, 'F');
-    doc.setTextColor(148, 75, 12);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9.5);
-    doc.text(
-      'AVERTISSEMENT : RAPPORT PRODUIT À PARTIR DE DONNÉES FICTIVES DE DÉMONSTRATION',
-      margin + 4,
-      y + 6,
-    );
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8.5);
-    doc.text(
-      'Ces chiffres sont fournis à titre illustratif et ne représentent pas le trafic réel.',
-      margin + 4,
-      y + 11,
-    );
-    y += 22;
-  }
 
   // Synthèse des indicateurs clés
   doc.setTextColor(15, 23, 42);
@@ -66,8 +43,7 @@ export function exportAnalyticsPdfReport(snapshot: AdminDashboardSnapshot): stri
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
   const summaryRows = [
-    ['Visiteurs sur la période', String(snapshot.current.visitors)],
-    ['Pages vues totales', String(snapshot.current.pageViews)],
+    ['Pages vues', String(snapshot.current.pageViews)],
     ['Clics sur « S’inscrire » (intentions)', String(snapshot.current.registrationClicks)],
     ['Clics WhatsApp', String(snapshot.current.whatsappClicks)],
     ['Clics sur les adresses e-mail', String(snapshot.current.emailClicks)],
