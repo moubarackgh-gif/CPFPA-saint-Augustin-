@@ -28,6 +28,13 @@ const eventTypes = [
   },
 ];
 
+const eventImages = [
+  'https://i.ibb.co/nsVRLbHn/IMG-20261223-WA0006.jpg',
+  'https://i.ibb.co/XfTkJkJh/IMG-20261223-WA0009.jpg',
+  'https://i.ibb.co/6051PM3D/IMG-20261223-WA0010.jpg',
+  'https://i.ibb.co/PvZv9694/IMG-20261223-WA0012.jpg',
+];
+
 export function InstitutionEventsSection() {
   return (
     <section className="site-section bg-white border-b border-[var(--color-border)]">
@@ -56,6 +63,26 @@ export function InstitutionEventsSection() {
                 </p>
               </div>
             </article>
+          ))}
+        </div>
+
+        <div
+          className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5"
+          aria-label="Photos des événements du CPFPA Saint-Augustin"
+        >
+          {eventImages.map((src, index) => (
+            <figure
+              key={src}
+              className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-page)]"
+            >
+              <img
+                src={src}
+                alt={`Photo ${index + 1} des événements du CPFPA Saint-Augustin`}
+                loading="lazy"
+                decoding="async"
+                className="w-full aspect-[4/3] object-cover"
+              />
+            </figure>
           ))}
         </div>
       </div>
