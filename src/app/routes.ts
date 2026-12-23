@@ -1,5 +1,6 @@
 import type { NavItem } from '../types/navigation';
 import { appConfig } from './config';
+import { sanitizeExternalUrl } from '../utils/validation';
 
 export const APP_ROUTES = {
   home: '/',
@@ -20,9 +21,17 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
   { label: 'Contact', to: APP_ROUTES.contact },
 ];
 
-export function buildRegistrationHref(formationSlug?: string, centreId?: string): string {
-  if (appConfig.externalRegistrationEnabled) {
-    const target = new URL(appConfig.externalRegistrationBaseUrl);
+export function buildRegistrationHref(
+  formationSlug?: string,
+  centreId?: string,
+  registrationUrl?: string,
+): string {
+  const configuredUrl = registrationUrl?.trim()
+    || (appConfig.externalRegistrationEnabled ? appConfig.externalRegistrationBaseUrl : '');
+  const safeUrl = sanitizeExternalUrl(configuredUrl);
+
+  if (safeUrl) {
+    const target = new URL(safeUrl);
     if (formationSlug) target.searchParams.set('formation', formationSlug);
     if (centreId) target.searchParams.set('centre', centreId);
     return target.toString();
