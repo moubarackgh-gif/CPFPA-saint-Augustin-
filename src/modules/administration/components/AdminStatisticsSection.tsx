@@ -57,6 +57,14 @@ export function AdminStatisticsSection({ user, storeVersion }: AdminStatisticsSe
     [period, events],
   );
 
+  const topFormations = useMemo(
+    () => snapshot.topFormations.map((item) => ({
+      ...item,
+      label: formations.find((formation) => formation.slug === item.label)?.title ?? item.label,
+    })),
+    [snapshot.topFormations, formations],
+  );
+
   async function handleCopy(id: string, value: string) {
     const ok = await copyTextToClipboard(value);
     if (ok) {
@@ -200,7 +208,7 @@ export function AdminStatisticsSection({ user, storeVersion }: AdminStatisticsSe
             </h2>
             <div className="h-[280px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={snapshot.topFormations} margin={{ top: 10, right: 12, left: -12, bottom: 10 }}>
+                <BarChart data={topFormations} margin={{ top: 10, right: 12, left: -12, bottom: 10 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                   <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#526277' }} />
                   <YAxis tick={{ fontSize: 11, fill: '#526277' }} allowDecimals={false} />
