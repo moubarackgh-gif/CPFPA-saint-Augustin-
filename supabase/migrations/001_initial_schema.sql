@@ -1,4 +1,4 @@
--- Migration initiale Supabase PostgreSQL — Institut Horizon Formation
+-- Migration initiale Supabase PostgreSQL — CPFPA Saint-Augustin
 -- Note sécurité : aucun mot de passe ni secret n'est stocké dans les tables métier.
 -- L'authentification administrateur est gérée exclusivement par Supabase Auth (auth.users).
 
