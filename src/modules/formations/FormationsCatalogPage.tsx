@@ -26,7 +26,7 @@ export function FormationsCatalogPage() {
   useDocumentMeta({
     title: 'Catalogue des formations — CPFPA Saint-Augustin',
     description:
-      'Découvrez les formations professionnelles du CPFPA Saint-Augustin dans les domaines de la santé, du secrétariat, de la mode, de la cuisine et de l’hôtellerie.',
+      'Découvrez les formations professionnelles et le pôle auto-école du CPFPA Saint-Augustin. Consultez les catégories, les durées et les modalités de chaque parcours.',
   });
 
   const [searchParams, setSearchParams] = useSearchParams();
