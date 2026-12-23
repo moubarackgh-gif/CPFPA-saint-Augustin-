@@ -20,6 +20,7 @@ import { FaqSection } from './components/FaqSection';
 import { FeaturedCarousel } from './components/FeaturedCarousel';
 import { FinalCta } from './components/FinalCta';
 import { HeroBanner } from './components/HeroBanner';
+import { InstitutionEventsSection } from './components/InstitutionEventsSection';
 import { InstitutionPreview } from './components/InstitutionPreview';
 import { TestimonialsSection } from './components/TestimonialsSection';
 import { WhyChooseUs } from './components/WhyChooseUs';
@@ -126,6 +127,7 @@ export function HomePage() {
       )}
       <FinalCta />
       {data.faq.length > 0 && <FaqSection items={data.faq} />}
+      <InstitutionEventsSection />
     </>
   );
 }
