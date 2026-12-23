@@ -1,63 +1,59 @@
-# Architecture technique — Institut Horizon Formation
+# Architecture technique — CPFPA Saint-Augustin
 
-## Principes directeurs
+## Principes
 
-- **Monolithe modulaire** : séparation claire par domaine fonctionnel sans sur-ingénierie microservices.
-- **Aucune dépendance circulaire** : les flux suivent strictement le sens `modules / UI → services → repositories → données`.
-- **Découplage total de la source de données** : les composants React consomment uniquement les services et interfaces de dépôts (`src/repositories/interfaces.ts`), permettant de remplacer le mode local par Supabase sans réécrire l’interface.
-- **Chargement progressif** : les pages secondaires et le back-office administratif (contenant `recharts` et `jspdf`) sont chargés via `React.lazy` afin de garder la page d’accueil légère sur smartphones modestes.
+- Application React, TypeScript et Vite.
+- Organisation modulaire par domaine fonctionnel.
+- Source des données de production : Supabase.
+- Hébergement et publication continue : Cloudflare Pages.
+- Chargement différé des pages secondaires et de l'espace d'administration.
+- Aucune donnée fictive ne doit être présentée comme information officielle.
 
 ## Organisation du dépôt
 
-```
-src/
-  app/                # Routeur (lazy loading), constantes de routes, configuration et diagnostics
-  components/
-    layout/           # Header (3 zones, menu mobile), Footer (coordonnées live, mentions légales), SiteLayout
-    ui/               # Button, ImageWithFallback, SectionHeader, Accordion, Breadcrumb, CentreArtwork, ErrorBoundary
-  hooks/              # useDocumentMeta (SEO dynamique, OpenGraph, canonical, noindex admin)
-  modules/
-    home/             # Page d'accueil, Hero, Carrousel horizontal (800 ms, 15–20 s), Pôle auto-école, FAQ
-    formations/       # Catalogue filtrable et fiche détaillée partageable
-    centres/          # Liste et fiches individuelles des trois centres
-    institution/      # Mission, vision, approche pédagogique et domaines
-    contact/          # Formulaire validé (simulation locale en V1) et annuaire des centres
-    administration/   # Espace privé (9 sections : tableau de bord, stats, formations, carrousel, coordonnées, annonces, liens, historique, paramètres)
-    analytics/        # Suivi non bloquant des événements et export PDF mensuel (jsPDF)
-    integrations/     # Redirecteur d'inscription validé, partage WhatsApp, descripteur Supabase
-  repositories/       # Interfaces stables + implémentations demo/ et placeholders supabase/
-  services/           # Façades métier (formations, centres, contenus, contact)
-  styles/             # Variables de design centralisées (tokens.css) et animations du carrousel (carousel.css)
-  types/              # Contrats TypeScript (domain, admin, config, navigation)
-  utils/              # Validation stricte des URL, e-mails, téléphones, durées carrousel
-  data/demo/          # Jeux de données fictifs explicitement séparés
-public/
-  _redirects          # Fallback SPA pour Cloudflare Pages
-  _headers            # En-têtes de sécurité, no-store sur /administration, cache long des assets
-  robots.txt          # Bloque l'indexation de /administration et /inscription-demo
-  sitemap.xml         # Plan des pages publiques
-supabase/
-  migrations/         # Scripts SQL versionnés (schéma + RLS)
-  seed.sql            # Données d'initialisation fictives
-tests/
-  non-regression.ts   # Suite de tests exécutable via npm test
-```
+- src/app : routes et configuration.
+- src/assets/images : visuels utilisés par le site.
+- src/components/layout : en-tête, pied de page et mise en page.
+- src/components/ui : composants d'interface partagés.
+- src/hooks : hooks communs.
+- src/lib : client d'authentification Supabase.
+- src/modules/administration : espace privé du Directeur général.
+- src/modules/analytics : statistiques et rapports.
+- src/modules/centres : liste et fiches des centres.
+- src/modules/contact : formulaire et coordonnées.
+- src/modules/formations : catalogue et fiches de formation.
+- src/modules/home : accueil et ses sections.
+- src/modules/institution : présentation de l'établissement.
+- src/modules/integrations : partage et intégrations externes.
+- src/repositories : accès aux données Supabase.
+- src/services : services métier.
+- src/styles : variables de design et styles.
+- src/types : contrats TypeScript.
+- src/utils : validation et fonctions utilitaires.
+- supabase/migrations : scripts SQL historiques à vérifier avant réutilisation.
+- tests : vérifications automatisées des fonctions utilitaires.
+- docs : documentation technique.
+- public : fichiers publics, règles HTTP et sitemap.
 
-## Gestion des modules futurs (Feature Flags)
+## Flux de données
 
-`src/app/config.ts` centralise les drapeaux d’activation (`featureFlags`) des versions futures :
+Les pages utilisent les services métier de src/services, qui s'appuient sur les dépôts Supabase de src/repositories. Les contenus publics sont filtrés selon leur état de publication. En cas d'erreur de lecture, le site signale l'indisponibilité au lieu de basculer vers des données fictives.
 
-- `learnerPortal` (V2)
-- `onlineCourses` (V3)
-- `pedagogicalManagement` (V4)
-- `additionalServices` (V5)
+## Routes publiques
 
-Tous sont à `false` dans cette première version.
+- / : accueil.
+- /formations : catalogue.
+- /formations/:slug : fiche de formation.
+- /centres : liste des centres.
+- /centres/:slug : fiche d'un centre.
+- /etablissement : présentation institutionnelle.
+- /contact : contact.
 
-## Flux de redirection vers la plateforme d’inscription
+L'espace privé du Directeur général utilise la route déclarée dans src/app/routes.ts. Les anciennes routes d'administration redirigent vers cette route.
 
-1. Le visiteur clique sur « S’inscrire ».
-2. `registerClickAndResolve()` identifie la formation et le centre.
-3. Un clic d’intention est enregistré dans un bloc `try/catch` (une panne d’analyse ne bloque jamais la redirection).
-4. L’URL spécifique de la formation est vérifiée (`http:` ou `https:`) ; en son absence, le lien général officiel est utilisé en repli.
-5. En mode démonstration, la page `/inscription-demo` s’affiche avec le détail de la résolution.
+## Sécurité et maintenance
+
+- Les contrôles d'accès doivent être appliqués côté Supabase (Auth et RLS), pas uniquement dans l'interface.
+- Les clés secrètes ne doivent jamais être intégrées au code client.
+- Les scripts SQL conservés dans le dépôt peuvent représenter une structure antérieure : comparer leur contenu au schéma actuellement utilisé avant toute exécution.
+- Toute évolution doit préserver les contenus officiels et les composants graphiques validés.
