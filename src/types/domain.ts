@@ -110,6 +110,7 @@ export interface InstitutionInfo {
   heroSummary: string;
   heroImageUrl: string;
   heroImageAlt: string;
+  generalRegistrationUrl?: string;
   mission: string;
   vision: string;
   pedagogicalApproach: string;
