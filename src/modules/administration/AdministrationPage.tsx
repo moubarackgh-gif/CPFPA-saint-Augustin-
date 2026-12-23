@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
-import { subscribeDemoStore } from '../../repositories/demo/demoStore';
 import { AdminAnnouncementsSection } from './components/AdminAnnouncementsSection';
 import { AdminAuditHistorySection } from './components/AdminAuditHistorySection';
 import { AdminCarouselSection } from './components/AdminCarouselSection';
@@ -26,9 +25,6 @@ export function AdministrationPage() {
 
   const { user, loading, error, signIn, signOut } = useAdminAuth();
   const [activeSection, setActiveSection] = useState<AdminSectionId>('dashboard');
-  const [storeVersion, setStoreVersion] = useState(0);
-
-  useEffect(() => subscribeDemoStore(() => setStoreVersion((v) => v + 1)), []);
 
   if (loading && !user) {
     return (
@@ -52,7 +48,7 @@ export function AdministrationPage() {
         setActiveSection('dashboard');
       }}
     >
-      {activeSection === 'dashboard' && <AdminDashboardSection user={user} storeVersion={storeVersion} onNavigateStatistics={() => setActiveSection('statistics')} />}
+      {activeSection === 'dashboard' && <AdminDashboardSection user={user} storeVersion={0} onNavigateStatistics={() => setActiveSection('statistics')} />}
       {activeSection === 'statistics' && <AdminStatisticsSection user={user} storeVersion={storeVersion} />}
       {activeSection === 'formations' && <AdminFormationsSection user={user} storeVersion={storeVersion} />}
       {activeSection === 'centres' && <AdminInstitutionContentSection kind="centres" user={user} storeVersion={storeVersion} />}
