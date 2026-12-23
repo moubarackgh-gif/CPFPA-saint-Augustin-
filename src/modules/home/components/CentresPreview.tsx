@@ -10,13 +10,24 @@ interface CentresPreviewProps {
   formations: Formation[];
 }
 
+function normalize(value: string): string {
+  return value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+}
+
 export function CentresPreview({ centres, formations }: CentresPreviewProps) {
   const featuredCentres = centres
     .filter((centre) => {
-      const location = `${centre.city} ${centre.name}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-      return centre.isMainCampus || location.includes('parakou') || location.includes('kandi');
+      const location = normalize(`${centre.city} ${centre.name}`);
+      return location.includes('parakou') || location.includes('kandi');
     })
-    .sort((a, b) => Number(Boolean(b.isMainCampus)) - Number(Boolean(a.isMainCampus)));
+    .sort((a, b) => {
+      const priority = (centre: TrainingCentre) => {
+        const location = normalize(`${centre.city} ${centre.name}`);
+        return location.includes('parakou') ? 0 : 1;
+      };
+      return priority(a) - priority(b);
+    })
+    .slice(0, 2);
 
   return (
     <section className="site-section bg-[var(--color-bg-page)] border-b border-[var(--color-border)]">
@@ -24,7 +35,7 @@ export function CentresPreview({ centres, formations }: CentresPreviewProps) {
         <SectionHeader
           kicker="Nos centres"
           title="Nos sites de formation"
-          description="Découvrez notre siège principal à Parakou et l'un de nos centres secondaires."
+          description="Retrouvez notre siège principal à Parakou et notre centre secondaire à Kandi."
           action={
             <LinkButton to={APP_ROUTES.centres} variant="secondary" size="md">
               <span>Voir tous les centres</span>
