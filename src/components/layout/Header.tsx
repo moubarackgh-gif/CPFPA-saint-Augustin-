@@ -2,8 +2,10 @@ import { Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { APP_ROUTES, MAIN_NAV_ITEMS, buildRegistrationHref } from '../../app/routes';
-import { DEMO_INSTITUTION } from '../../data/demo/institution';
 import { LinkButton } from '../ui/Button';
+
+// Remplacer uniquement cette URL pour changer le logo ultérieurement.
+const INSTITUTION_LOGO_URL = 'https://i.ibb.co/pBLQfKGq/file-000000004a44921091daa57dbd7f69b5.png';
 
 export function Header() {
   const { pathname } = useLocation();
@@ -20,13 +22,27 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[var(--color-border)]">
-      <div className="site-container h-16 md:h-[72px] flex items-center justify-between gap-8">
-        {/* Zone 1 : Identité (élément texte unique) */}
+      <div className="site-container min-h-16 md:h-[72px] py-2 md:py-0 flex items-center justify-between gap-3 md:gap-8">
+        {/* Zone 1 : Identité de l'établissement */}
         <Link
           to={APP_ROUTES.home}
-          className="font-display font-bold text-lg md:text-[19px] tracking-tight text-[var(--color-brand-900)] whitespace-nowrap shrink-0"
+          aria-label="CPFPA Saint-Augustin — Accueil"
+          className="flex flex-1 lg:flex-none items-center gap-2 min-w-0"
         >
-          {DEMO_INSTITUTION.shortWordmark}
+          <img
+            src={INSTITUTION_LOGO_URL}
+            alt=""
+            aria-hidden="true"
+            className="w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 object-contain shrink-0"
+          />
+          <span className="flex min-w-0 flex-col self-stretch justify-end leading-tight max-w-[min(68vw,420px)] pb-0.5">
+            <span className="mb-1 text-[7px] sm:text-[9px] md:text-[10px] font-semibold tracking-[0.08em] leading-tight text-[var(--color-text-secondary)] whitespace-nowrap">
+              FORMATION • COMPÉTENCES
+            </span>
+            <span className="font-display font-bold text-[10px] sm:text-sm md:text-base tracking-tight leading-tight text-[var(--color-brand-900)] whitespace-nowrap">
+              CPFPA SAINT AUGUSTIN
+            </span>
+          </span>
         </Link>
 
         {/* Zone 2 : Navigation principale bureau */}
