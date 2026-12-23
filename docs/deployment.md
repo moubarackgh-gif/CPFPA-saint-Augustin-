@@ -1,49 +1,38 @@
-# Guide de déploiement et propriété — Institut Horizon Formation
+# Déploiement et propriété — CPFPA Saint-Augustin
 
-## Architecture cible économique
+## Environnement actuellement configuré
 
-- **Hébergement vitrine** : Cloudflare Pages (offre gratuite adaptée au démarrage).
-- **Base de données et authentification** : Supabase PostgreSQL + Supabase Auth (offre gratuite dans ses limites respectives).
-- **Stockage médias (optionnel)** : Supabase Storage uniquement lorsque le téléversement dynamique d’images sera activé.
-- **Versionnement** : dépôt GitHub appartenant à l’organisation de l’établissement.
-- **Nom de domaine** : enregistré directement au nom de l’établissement chez un bureau d’enregistrement indépendant.
+- Hébergement : Cloudflare Pages.
+- Projet Cloudflare : cpfpa-saint-augustin-site.
+- Branche de production : site-vitrine.
+- URL publique : https://cpfpa-saint-augustin-site.pages.dev.
+- Commande : npm run build.
+- Dossier de sortie : dist.
+- Version Node.js : 22.
+- Données et authentification : projet Supabase configuré pour le CPFPA.
 
-## 1. Configuration Supabase
+## Variables Cloudflare
 
-1. Créez un projet Supabase au nom de l’établissement.
-2. Exécutez `supabase/migrations/001_initial_schema.sql` dans **SQL Editor**.
-3. Exécutez `supabase/migrations/002_rls_policies.sql` pour activer le Row Level Security.
-4. Importez `supabase/seed.sql`, puis remplacez immédiatement les données fictives par les informations officielles.
-5. Créez le compte du directeur général dans **Authentication → Users** (e-mail + mot de passe fort + double authentification recommandée).
-6. Ajoutez la ligne correspondante dans `public.admin_profiles` avec son `user_id` et le rôle `directeur_general`.
-7. Ne placez **jamais** la clé `service_role` dans le frontend ou sur Cloudflare Pages.
+Configurer uniquement les variables nécessaires au frontend :
 
-## 2. Déploiement sur Cloudflare Pages
+- VITE_APP_ENV=production
+- VITE_SUPABASE_URL : URL du projet Supabase CPFPA.
+- VITE_SUPABASE_PUBLISHABLE_KEY : clé publique publishable.
+- VITE_ANALYTICS_ENABLED : valeur conforme au choix de l'établissement.
+- VITE_REGISTRATION_PLATFORM_URL : URL officielle si elle est communiquée.
 
-1. Connectez le dépôt GitHub à **Cloudflare Pages**.
-2. Paramètres de compilation :
-   - **Commande de build** : `npm run build`
-   - **Dossier de sortie** : `dist`
-3. Ajoutez les variables d’environnement **publiques** (onglet *Settings → Environment variables*) :
-   - `VITE_APP_ENV=production`
-   - `VITE_DATA_SOURCE=supabase`
-   - `VITE_SUPABASE_URL=...`
-   - `VITE_SUPABASE_ANON_KEY=...`
-   - `VITE_REGISTRATION_PLATFORM_URL=https://...`
-4. Les fichiers `public/_redirects` et `public/_headers` sont copiés automatiquement dans `dist/` pour gérer le routage SPA, les en-têtes de sécurité et l’exclusion de mise en cache sur `/administration`.
-5. Avant l’ouverture officielle, remplacez `https://horizon-formation.example` dans `public/robots.txt` et `public/sitemap.xml` par votre nom de domaine définitif.
+Ne jamais placer une clé service_role, un mot de passe ou un secret dans une variable VITE_ ou dans le dépôt.
 
-## 3. Configuration du nom de domaine
+## Publication
 
-- L’établissement achète et conserve la propriété exclusive du domaine.
-- Dans Cloudflare Pages → *Custom domains*, déclarez le domaine principal (`www` et racine) et suivez les enregistrements DNS demandés.
-- En cas de changement d’hébergeur ultérieur, il suffit de pointer les DNS vers le nouvel hébergeur sans perdre les données stockées dans Supabase.
+Les commits poussés sur site-vitrine déclenchent un déploiement Cloudflare Pages. Vérifier le build et le statut final dans Cloudflare avant d'annoncer une mise en production.
 
-## 4. Propriété, transfert et retrait des accès développeur
+## Base de données
 
-À la livraison définitive :
+Le site utilise la base Supabase déjà configurée. Les scripts présents dans supabase/migrations sont des fichiers historiques du dépôt et ne doivent pas être exécutés sur la base active sans comparaison préalable du schéma, sauvegarde et validation.
 
-1. Vérifiez que l’établissement détient le rôle **Owner** sur le compte GitHub, Cloudflare Pages, Supabase et le registrar du domaine.
-2. Retirez le développeur des collaborateurs GitHub et des membres Cloudflare Pages / Supabase (ou désactivez son profil dans `public.admin_profiles`).
-3. Effectuez une rotation de la clé publique/mots de passe si un partage temporaire a eu lieu.
-4. Vérifiez le fonctionnement d’une connexion administrateur avec le seul compte officiel de l’établissement.
+Aucun fichier de données fictives ou seed de démonstration ne doit être utilisé pour initialiser la base CPFPA.
+
+## Propriété et accès
+
+À la livraison définitive, vérifier que l'établissement détient les accès propriétaires à GitHub, Cloudflare, Supabase et au registrar du domaine. Les accès développeur temporaires peuvent ensuite être retirés par la direction.
