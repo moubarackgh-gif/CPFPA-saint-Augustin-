@@ -9,84 +9,53 @@ interface AutoEcoleSpotlightProps {
 }
 
 export function AutoEcoleSpotlight({ formations }: AutoEcoleSpotlightProps) {
-  const drivingFormations = formations.filter((item) => item.category === 'Auto-école');
-  if (drivingFormations.length === 0) return null;
+  const drivingFormation = formations.find((item) => item.category === 'Auto-école');
+  if (!drivingFormation) return null;
 
   return (
     <section className="site-section bg-[var(--color-brand-900)] text-white">
-      <div className="site-container space-y-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-          <div className="lg:col-span-8 space-y-3">
-            <p className="text-sm font-semibold text-[#f6be86]">Pôle prioritaire · Auto-école</p>
-            <h2 className="font-display font-bold tracking-tight leading-tight text-[var(--text-h2)] text-white">
-              Apprenez à conduire en toute sécurité dans nos trois centres
-            </h2>
-            <p className="text-base leading-relaxed text-[var(--color-text-inverse-muted)] max-w-[65ch]">
-              De la conduite automobile complète à la maîtrise utilitaire du triporteur, notre pôle auto-école associe séances de code structurées, manœuvres sur piste aménagée et accompagnement progressif en circulation réelle.
-            </p>
+      <div className="site-container">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="lg:col-span-5">
+            <div className="aspect-[16/10] rounded-[var(--radius-lg)] overflow-hidden bg-[var(--color-brand-950)] border border-white/15">
+              <ImageWithFallback
+                src={drivingFormation.imageUrl}
+                alt={drivingFormation.imageAlt}
+                fallbackTitle="Auto-école CPFPA Saint-Augustin"
+                className="w-full h-full object-cover object-center"
+              />
+            </div>
           </div>
-          <div className="lg:col-span-4 lg:flex lg:justify-end">
-            <LinkButton
-              to={`${APP_ROUTES.formations}?categorie=${encodeURIComponent('Auto-école')}`}
-              variant="outlineInverse"
-              size="md"
-            >
-              <span>Voir le pôle auto-école</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </LinkButton>
+
+          <div className="lg:col-span-7 space-y-5">
+            <div className="space-y-3">
+              <p className="text-sm font-semibold text-[#f6be86]">Formation à la conduite</p>
+              <h2 className="font-display font-bold tracking-tight leading-tight text-[var(--text-h2)] text-white">
+                Préparez votre permis avec le CPFPA Saint-Augustin
+              </h2>
+              <p className="text-base leading-relaxed text-[var(--color-text-inverse-muted)] max-w-[65ch]">
+                Découvrez les catégories de permis et les formules proposées. La durée et les frais varient selon la catégorie choisie ; notre équipe vous renseigne sur les modalités adaptées à votre demande.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <LinkButton
+                to={APP_ROUTES.formationDetail(drivingFormation.slug)}
+                variant="outlineInverse"
+                size="md"
+              >
+                <span>Découvrir l’auto-école</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </LinkButton>
+              <LinkButton
+                to={buildRegistrationHref(drivingFormation.slug, undefined, drivingFormation.registrationUrl)}
+                variant="accent"
+                size="md"
+              >
+                Demander les modalités
+              </LinkButton>
+            </div>
           </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-          {drivingFormations.map((item) => (
-            <article
-              key={item.id}
-              className="bg-white/[0.06] border border-white/15 rounded-[var(--radius-lg)] overflow-hidden flex flex-col"
-            >
-              <div className="aspect-[16/9] bg-[var(--color-brand-950)]">
-                <ImageWithFallback
-                  src={item.imageUrl}
-                  alt={item.imageAlt}
-                  fallbackTitle={item.title}
-                  className="w-full h-full object-cover object-center"
-                />
-              </div>
-              <div className="p-6 md:p-7 flex-1 flex flex-col justify-between gap-5">
-                <div className="space-y-2.5">
-                  <p className="text-xs font-medium text-[#f6be86] tabular-nums">
-                    {item.duration}
-                    <span aria-hidden="true" className="mx-2 text-white/35">·</span>
-                    <span className="text-white/80">{item.availability}</span>
-                    <span aria-hidden="true" className="mx-2 text-white/35">·</span>
-                    <span className="text-white/80">{item.tuitionLabel}</span>
-                  </p>
-                  <h3 className="font-display font-bold text-xl text-white">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-[var(--color-text-inverse-muted)]">
-                    {item.shortDescription}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-white/12">
-                  <LinkButton
-                    to={APP_ROUTES.formationDetail(item.slug)}
-                    variant="outlineInverse"
-                    size="sm"
-                  >
-                    Découvrir
-                  </LinkButton>
-                  <LinkButton
-                    to={buildRegistrationHref(item.slug)}
-                    variant="accent"
-                    size="sm"
-                  >
-                    S'inscrire
-                  </LinkButton>
-                </div>
-              </div>
-            </article>
-          ))}
         </div>
       </div>
     </section>
