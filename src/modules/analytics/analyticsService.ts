@@ -327,6 +327,5 @@ export function computeDashboardSnapshot(
     deviceBreakdown: buildBreakdown(currentEvents, 'device'),
     regionBreakdown: buildBreakdown(currentEvents, 'region').slice(0, 6),
     trendSeries: buildTrendSeries(currentEvents, period, now),
-    isDemoData: false,
   };
 }
