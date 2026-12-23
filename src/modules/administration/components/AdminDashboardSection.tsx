@@ -116,7 +116,7 @@ export function AdminDashboardSection({ user, storeVersion, onNavigateStatistics
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div>
                 <h2 className="font-display font-semibold text-base text-[var(--color-brand-950)]">Activité du site</h2>
-                <p className="text-xs text-[var(--color-text-muted)]">Pages vues et clics d’inscription mesurés sur {snapshot.periodLabel.toLocaleLowerCase?.() ?? snapshot.periodLabel}.</p>
+                <p className="text-xs text-[var(--color-text-muted)]">Pages vues et clics d’inscription mesurés sur {snapshot.periodLabel.toLowerCase()}.</p>
               </div>
               <button type="button" onClick={onNavigateStatistics} className="text-xs font-medium text-[var(--color-brand-800)] hover:text-[var(--color-accent-700)]">Voir les statistiques détaillées →</button>
             </div>
