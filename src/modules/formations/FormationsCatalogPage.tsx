@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '../../app/routes';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
-import { subscribeDemoStore } from '../../repositories/demo/demoStore';
 import { trackEvent } from '../analytics/analyticsService';
 import { centreService } from '../../services/centreService';
 import { FORMATION_CATEGORIES, formationService } from '../../services/formationService';
@@ -37,7 +36,6 @@ export function FormationsCatalogPage() {
   );
   const [centreId, setCentreId] = useState(searchParams.get('centre') ?? 'tous');
   const [availability, setAvailability] = useState<AvailabilityStatus | 'Toutes'>('Toutes');
-  const [storeVersion, setStoreVersion] = useState(0);
 
   const [formations, setFormations] = useState<Formation[]>([]);
   const [centres, setCentres] = useState<TrainingCentre[]>([]);
@@ -45,7 +43,6 @@ export function FormationsCatalogPage() {
 
   useEffect(() => {
     centreService.list().then(setCentres).catch(() => setCentres([]));
-    return subscribeDemoStore(() => setStoreVersion((v) => v + 1));
   }, []);
 
   useEffect(() => {
@@ -79,7 +76,7 @@ export function FormationsCatalogPage() {
     return () => {
       active = false;
     };
-  }, [search, category, centreId, availability, storeVersion]);
+  }, [search, category, centreId, availability]);
 
   const centresById = useMemo(() => {
     const map = new Map<string, TrainingCentre>();
