@@ -2,7 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { APP_ROUTES, buildRegistrationHref } from '../../../app/routes';
 import { LinkButton } from '../../../components/ui/Button';
 
-export function FinalCta() {
+export function FinalCta({ registrationUrl }: { registrationUrl?: string }) {
   return (
     <section className="site-section bg-[var(--color-brand-900)] text-white">
       <div className="site-container">
@@ -19,7 +19,7 @@ export function FinalCta() {
               <span>Découvrir nos formations</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </LinkButton>
-            <LinkButton to={buildRegistrationHref()} variant="accent" size="lg">
+            <LinkButton to={buildRegistrationHref(undefined, undefined, registrationUrl)} variant="accent" size="lg">
               S'inscrire maintenant
             </LinkButton>
           </div>
