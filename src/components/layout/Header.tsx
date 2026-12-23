@@ -35,12 +35,12 @@ export function Header() {
             aria-hidden="true"
             className="w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 object-contain shrink-0"
           />
-          <span className="flex min-w-0 flex-col leading-tight max-w-[180px]">
-            <span className="font-display font-bold text-[11px] sm:text-sm md:text-base tracking-tight leading-tight text-[var(--color-brand-900)]">
-              CPFPA SAINT AUGUSTIN
-            </span>
-            <span className="mt-0.5 text-[8px] sm:text-[9px] md:text-[10px] font-medium tracking-[0.04em] leading-snug text-[var(--color-text-secondary)]">
+          <span className="flex min-w-0 flex-col self-stretch justify-end leading-tight max-w-[min(68vw,420px)] pb-0.5">
+            <span className="mb-1 text-[7px] sm:text-[9px] md:text-[10px] font-semibold tracking-[0.08em] leading-tight text-[var(--color-text-secondary)] whitespace-nowrap">
               FORMATION • PROFESSIONNALISME • COMPÉTENCES
+            </span>
+            <span className="font-display font-bold text-[10px] sm:text-sm md:text-base tracking-tight leading-tight text-[var(--color-brand-900)] whitespace-nowrap">
+              CPFPA SAINT AUGUSTIN
             </span>
           </span>
         </Link>
