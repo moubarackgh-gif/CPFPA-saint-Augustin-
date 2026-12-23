@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { APP_ROUTES } from '../../app/routes';
 import { appConfig } from '../../app/config';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { centreService } from '../../services/centreService';
