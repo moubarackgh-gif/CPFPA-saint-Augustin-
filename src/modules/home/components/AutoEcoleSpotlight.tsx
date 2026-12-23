@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { APP_ROUTES, buildRegistrationHref } from '../../../app/routes';
 import autoEcoleImage from '../../../assets/images/formation_auto_ecole_1797911879525.jpg';
@@ -9,8 +10,39 @@ interface AutoEcoleSpotlightProps {
   formations: Formation[];
 }
 
+const AUTO_ECOLE_SLIDES = [
+  {
+    src: autoEcoleImage,
+    alt: 'Apprentissage de la conduite au CPFPA Saint-Augustin',
+  },
+  {
+    src: 'https://i.ibb.co/rK9Zk0cF/file-00000000b9fc91f48ca00db0ca5d08fc.png',
+    alt: 'Formations auto-école : apprentissage de la moto, de la voiture et du poids lourd',
+  },
+];
+
 export function AutoEcoleSpotlight({ formations }: AutoEcoleSpotlightProps) {
   const drivingFormation = formations.find((item) => item.category === 'Auto-école');
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updateMotionPreference = () => setPrefersReducedMotion(mediaQuery.matches);
+    updateMotionPreference();
+    mediaQuery.addEventListener('change', updateMotionPreference);
+    return () => mediaQuery.removeEventListener('change', updateMotionPreference);
+  }, []);
+
+  useEffect(() => {
+    if (isPaused || prefersReducedMotion || AUTO_ECOLE_SLIDES.length < 2) return;
+    const timer = window.setInterval(() => {
+      setActiveImageIndex((current) => (current + 1) % AUTO_ECOLE_SLIDES.length);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [isPaused, prefersReducedMotion]);
+
   if (!drivingFormation) return null;
 
   return (
@@ -18,13 +50,36 @@ export function AutoEcoleSpotlight({ formations }: AutoEcoleSpotlightProps) {
       <div className="site-container">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-5">
-            <div className="aspect-[16/10] rounded-[var(--radius-lg)] overflow-hidden bg-[var(--color-brand-100)] border border-[var(--color-border)] shadow-[var(--shadow-card)]">
-              <ImageWithFallback
-                src={autoEcoleImage}
-                alt={drivingFormation.imageAlt || 'Formation à la conduite du CPFPA Saint-Augustin'}
-                fallbackTitle="Auto-école CPFPA Saint-Augustin"
-                className="w-full h-full object-cover object-center"
-              />
+            <div
+              className="relative aspect-[16/10] rounded-[var(--radius-lg)] overflow-hidden bg-[var(--color-brand-100)] border border-[var(--color-border)] shadow-[var(--shadow-card)]"
+              aria-label="Galerie d'images de la formation auto-école"
+              aria-roledescription="carrousel"
+              onMouseEnter={() => setIsPaused(true)}
+              onMouseLeave={() => setIsPaused(false)}
+              onFocus={() => setIsPaused(true)}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                  setIsPaused(false);
+                }
+              }}
+              tabIndex={0}
+            >
+              {AUTO_ECOLE_SLIDES.map((slide, index) => (
+                <div
+                  key={slide.src}
+                  aria-hidden={index !== activeImageIndex}
+                  className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+                    index === activeImageIndex ? 'opacity-100' : 'opacity-0'
+                  }`}
+                >
+                  <ImageWithFallback
+                    src={slide.src}
+                    alt={slide.alt}
+                    fallbackTitle="Auto-école CPFPA Saint-Augustin"
+                    className="w-full h-full object-cover object-center"
+                  />
+                </div>
+              ))}
             </div>
           </div>
 
