@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { AdminAnnouncementsSection } from './components/AdminAnnouncementsSection';
 import { AdminAuditHistorySection } from './components/AdminAuditHistorySection';
@@ -25,6 +25,7 @@ export function AdministrationPage() {
 
   const { user, loading, error, signIn, signOut } = useAdminAuth();
   const [activeSection, setActiveSection] = useState<AdminSectionId>('dashboard');
+  const storeVersion = 0;
 
   if (loading && !user) {
     return (
