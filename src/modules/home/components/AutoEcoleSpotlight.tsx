@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { APP_ROUTES, buildRegistrationHref } from '../../../app/routes';
+import autoEcoleImage from '../../../assets/images/formation_auto_ecole_1797911879525.jpg';
 import type { Formation } from '../../../types/domain';
 import { LinkButton } from '../../../components/ui/Button';
 import { ImageWithFallback } from '../../../components/ui/ImageWithFallback';
@@ -19,8 +20,8 @@ export function AutoEcoleSpotlight({ formations }: AutoEcoleSpotlightProps) {
           <div className="lg:col-span-5">
             <div className="aspect-[16/10] rounded-[var(--radius-lg)] overflow-hidden bg-[var(--color-brand-950)] border border-white/15">
               <ImageWithFallback
-                src={drivingFormation.imageUrl}
-                alt={drivingFormation.imageAlt}
+                src={autoEcoleImage}
+                alt={drivingFormation.imageAlt || 'Formation à la conduite du CPFPA Saint-Augustin'}
                 fallbackTitle="Auto-école CPFPA Saint-Augustin"
                 className="w-full h-full object-cover object-center"
               />
