@@ -53,7 +53,16 @@ function mapFormation(row: Row, featured: Map<string, Row>): Formation {
     uniformFeeXof: row.uniform_fee_xof ?? 0,
     requiredLevel: row.required_level ?? '',
     requiredEquipment: row.required_equipment ?? '',
-    additionalFees: row.additional_fees ?? [],
+    additionalFees: Array.isArray(row.additional_fees)
+      ? row.additional_fees
+          .map((fee: Row) => ({
+            label: String(fee.label ?? ''),
+            amountXof: Number(fee.amount_xof ?? fee.amountXof ?? 0),
+          }))
+          .filter((fee: { label: string; amountXof: number }) =>
+            fee.label.length > 0 && Number.isFinite(fee.amountXof),
+          )
+      : [],
     nextSessionDate: row.next_session_date ?? '',
     registrationDeadline: row.registration_deadline ?? '',
     centreIds: (row.formation_centres ?? []).map((item: Row) => item.centre_id),
