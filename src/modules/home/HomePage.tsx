@@ -4,7 +4,6 @@ import { ArrowRight } from 'lucide-react';
 import { APP_ROUTES } from '../../app/routes';
 import { appConfig } from '../../app/config';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
-import { subscribeDemoStore } from '../../repositories/demo/demoStore';
 import { centreService } from '../../services/centreService';
 import { contentService } from '../../services/contentService';
 import { formationService } from '../../services/formationService';
@@ -92,12 +91,8 @@ export function HomePage() {
     }
 
     load();
-    const unsubscribe = subscribeDemoStore(() => {
-      load();
-    });
     return () => {
       active = false;
-      unsubscribe();
     };
   }, []);
 
@@ -124,16 +119,16 @@ export function HomePage() {
     <>
       <HeroBanner institution={data.institution} />
       <FeaturedCarousel formations={data.featured} centres={data.centres} />
-      <WhyChooseUs items={data.advantages} />
+      {data.advantages.length > 0 && <WhyChooseUs items={data.advantages} />}
       <CentresPreview centres={data.centres} formations={data.formations} />
       <AutoEcoleSpotlight formations={data.formations} />
       <InstitutionPreview institution={data.institution} />
-      <AnnouncementsSection announcements={data.announcements} />
-      {appConfig.showTestimonialsSection && (
+      {data.announcements.length > 0 && <AnnouncementsSection announcements={data.announcements} />}
+      {appConfig.showTestimonialsSection && data.testimonials.length > 0 && (
         <TestimonialsSection testimonials={data.testimonials} />
       )}
       <FinalCta />
-      <FaqSection items={data.faq} />
+      {data.faq.length > 0 && <FaqSection items={data.faq} />}
     </>
   );
 }
