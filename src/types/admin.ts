@@ -17,6 +17,7 @@ export interface AdminUser {
  * La structure, le code, l'image système et les styles ne sont pas modifiables.
  */
 export interface EditableFormationFields {
+  title?: string;
   shortDescription: string;
   duration: string;
   tuitionLabel: string;
