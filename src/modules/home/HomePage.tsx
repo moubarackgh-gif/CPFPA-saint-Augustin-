@@ -1,6 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
 import { APP_ROUTES } from '../../app/routes';
 import { appConfig } from '../../app/config';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
@@ -40,9 +38,9 @@ interface HomeDataState {
 
 export function HomePage() {
   useDocumentMeta({
-    title: 'CPFPA SAINT AUGUSTIN — Formations et auto-école',
+    title: 'CPFPA Saint-Augustin — Formations professionnelles',
     description:
-      "Développez vos compétences, construisez votre avenir. Auto-école, délégué médical, préformation, soutien scolaire et gestion à Cotonou, Porto-Novo et Abomey-Calavi.",
+      "Découvrez les formations professionnelles du CPFPA Saint-Augustin et les centres de formation présentés par l’établissement au Bénin.",
   });
 
   const [data, setData] = useState<HomeDataState | null>(null);
@@ -119,16 +117,16 @@ export function HomePage() {
     <>
       <HeroBanner institution={data.institution} />
       <FeaturedCarousel formations={data.featured} centres={data.centres} />
-      {data.advantages.length > 0 && {data.advantages.length > 0 && <WhyChooseUs items={data.advantages} />}}
+      {data.advantages.length > 0 && <WhyChooseUs items={data.advantages} />}
       <CentresPreview centres={data.centres} formations={data.formations} />
       <AutoEcoleSpotlight formations={data.formations} />
       <InstitutionPreview institution={data.institution} />
-      {data.announcements.length > 0 && {data.announcements.length > 0 && <AnnouncementsSection announcements={data.announcements} />}}
+      {data.announcements.length > 0 && <AnnouncementsSection announcements={data.announcements} />}
       {appConfig.showTestimonialsSection && data.testimonials.length > 0 && (
         <TestimonialsSection testimonials={data.testimonials} />
       )}
       <FinalCta />
-      {data.faq.length > 0 && {data.faq.length > 0 && <FaqSection items={data.faq} />}}
+      {data.faq.length > 0 && <FaqSection items={data.faq} />}
     </>
   );
 }
