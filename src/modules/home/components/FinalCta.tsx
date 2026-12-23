@@ -12,7 +12,7 @@ export function FinalCta() {
             Prêt à choisir votre formation ou à démarrer votre inscription ?
           </h2>
           <p className="text-base leading-relaxed text-[var(--color-text-inverse-muted)] max-w-[60ch] mx-auto">
-            Parcourez notre catalogue détaillé pour comparer les durées et les centres disponibles, ou accédez directement à la plateforme d'inscription (mode démonstration).
+            Parcourez notre catalogue pour découvrir les formations, leurs conditions et les centres concernés. Pour toute question, notre équipe reste à votre écoute.
           </p>
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3.5">
             <LinkButton to={APP_ROUTES.formations} variant="outlineInverse" size="lg">
