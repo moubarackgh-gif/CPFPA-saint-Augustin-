@@ -1,4 +1,5 @@
 import type { NavItem } from '../types/navigation';
+import { appConfig } from './config';
 
 export const APP_ROUTES = {
   home: '/',
@@ -21,9 +22,16 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
 ];
 
 export function buildRegistrationHref(formationSlug?: string, centreId?: string): string {
+  if (appConfig.externalRegistrationEnabled) {
+    const target = new URL(appConfig.externalRegistrationBaseUrl);
+    if (formationSlug) target.searchParams.set('formation', formationSlug);
+    if (centreId) target.searchParams.set('centre', centreId);
+    return target.toString();
+  }
+
   const params = new URLSearchParams();
   if (formationSlug) params.set('formation', formationSlug);
   if (centreId) params.set('centre', centreId);
   const query = params.toString();
-  return query ? `${APP_ROUTES.registrationDemo}?${query}` : APP_ROUTES.registrationDemo;
+  return query ? `${APP_ROUTES.contact}?${query}` : APP_ROUTES.contact;
 }
