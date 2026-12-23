@@ -130,6 +130,29 @@ async function recordAudit(
   });
 }
 
+export interface AdminOverviewCounts {
+  formations: number;
+  publishedFormations: number;
+  centres: number;
+  messages: number;
+  newMessages: number;
+}
+
+export async function getAdminOverviewCounts(): Promise<AdminOverviewCounts> {
+  const [formations, centres, messages] = await Promise.all([
+    adminRequest<Array<{ is_published: boolean }>>('formations', { select: 'is_published' }),
+    adminRequest<Array<{ id: string }>>('centres', { select: 'id' }),
+    adminRequest<Array<{ status: string }>>('contact_messages', { select: 'status' }),
+  ]);
+  return {
+    formations: formations.length,
+    publishedFormations: formations.filter((item) => item.is_published).length,
+    centres: centres.length,
+    messages: messages.length,
+    newMessages: messages.filter((item) => item.status === 'nouveau').length,
+  };
+}
+
 export async function listAdminFormations(): Promise<AdminFormationRow[]> {
   return adminRequest('formations', {
     select: 'id,slug,title,short_description,full_description,duration,duration_months,required_level,required_equipment,registration_fee_xof,uniform_fee_xof,additional_fees,admission_requirements,objectives,schedule_summary,certification_label,image_url,image_alt,tuition_label,next_session_date,registration_deadline,availability,registration_url,is_published,draft_payload,categories(label)',
