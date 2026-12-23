@@ -5,6 +5,7 @@ import { APP_ROUTES, buildRegistrationHref } from '../../app/routes';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { trackEvent } from '../analytics/analyticsService';
 import { centreService } from '../../services/centreService';
+import { contentService } from '../../services/contentService';
 import { formationService } from '../../services/formationService';
 import type { Formation, TrainingCentre } from '../../types/domain';
 import { Breadcrumb } from '../../components/ui/Breadcrumb';
@@ -16,6 +17,7 @@ export function CentreDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const [centre, setCentre] = useState<TrainingCentre | null>(null);
   const [formations, setFormations] = useState<Formation[]>([]);
+  const [generalRegistrationUrl, setGeneralRegistrationUrl] = useState('');
   const [loading, setLoading] = useState(true);
 
   useDocumentMeta({
@@ -49,10 +51,14 @@ export function CentreDetailPage() {
 
       trackEvent('centre_view', { slug: found.slug, city: found.city });
 
-      const associated = await formationService.listByCentre(found.id);
+      const [associated, institution] = await Promise.all([
+        formationService.listByCentre(found.id),
+        contentService.getInstitution(),
+      ]);
       if (!active) return;
       setCentre(found);
       setFormations(associated);
+      setGeneralRegistrationUrl(institution.generalRegistrationUrl ?? '');
       setLoading(false);
     }
 
@@ -176,7 +182,7 @@ export function CentreDetailPage() {
 
               <div className="pt-3 space-y-3 border-t border-[var(--color-border)]">
                 <LinkButton
-                  to={buildRegistrationHref(undefined, centre.id)}
+                  to={buildRegistrationHref(undefined, centre.id, generalRegistrationUrl)}
                   variant="accent"
                   size="md"
                   className="w-full"
