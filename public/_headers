@@ -1,4 +1,4 @@
-# En-têtes de sécurité et cache pour Cloudflare Pages — Institut Horizon Formation
+# En-têtes de sécurité et cache pour Cloudflare Pages — CPFPA Saint-Augustin
 
 /*
   X-Content-Type-Options: nosniff
@@ -14,9 +14,6 @@
   Cache-Control: no-store, no-cache, must-revalidate
   X-Robots-Tag: noindex, nofollow
 
-/inscription-demo
-  Cache-Control: no-store
-  X-Robots-Tag: noindex, nofollow
 
 # Cache long pour les ressources versionnées par Vite
 /assets/*
