@@ -1,71 +1,41 @@
-# Dossier de présentation — Site vitrine et pilotage de l’Institut Horizon Formation
+# Dossier de cadrage — Site vitrine CPFPA Saint-Augustin
 
-> **Document de travail** : base rédactionnelle destinée à être adaptée et mise en page ultérieurement au format PDF. Aucun tarif ni engagement contractuel n’est fixé dans ce fichier.
+> Document de travail interne. Les informations institutionnelles, tarifs, dates, engagements et coûts doivent être validés par la direction avant toute diffusion externe.
 
-## 1. Vision du projet
+## Objectif
 
-Doté de plusieurs centres de formation (Cotonou, Porto-Novo et Abomey-Calavi), l’établissement a besoin d’un portail institutionnel clair, rapide et rassurant sur smartphone comme sur ordinateur. Ce site vitrine valorise l’offre de formation — avec une visibilité prioritaire sur le pôle **auto-école** — et oriente efficacement les visiteurs vers la **plateforme d’inscription déjà existante**.
+Présenter le CPFPA Saint-Augustin sur un site accessible sur smartphone et ordinateur, valoriser ses domaines de formation et orienter les visiteurs vers les canaux officiels d'inscription. Le site vitrine complète la plateforme d'inscription existante ; il ne la remplace pas.
 
-## 2. Fonctionnalités du site vitrine (Version 1)
+## Périmètre fonctionnel
 
-- Page d’accueil institutionnelle avec bannière principale, présentation, carrousel horizontal des formations à la une, mise en avant auto-école, centres, annonces, témoignages désactivables et FAQ interactive.
-- Catalogue dynamique filtrable par mot-clé, catégorie, centre et disponibilité.
-- Fiches détaillées et partageables individuellement (durée, tarif, dates, conditions d’admission, centres associés, bouton « S’inscrire », copie du lien et partage WhatsApp).
-- Pages dédiées aux centres de formation, à l’établissement et au contact.
-- Optimisations pour smartphones modestes, connexions mobiles instables et référencement naturel des pages publiques (sans indexation de l’administration).
+- Accueil institutionnel avec bannière officielle, présentation et sections de formation.
+- Page établissement avec les domaines de formation professionnelle et formation auto-école.
+- Catalogue et fiches détaillées des formations.
+- Présentation des centres : Parakou (siège principal), Kandi, Savalou, Banikoara, Ouèssè et Bohicon.
+- Page de contact avec les coordonnées validées.
+- Redirection vers la plateforme d'inscription existante lorsque son URL officielle est configurée.
+- Espace privé de gestion des contenus publiés, des informations de formation et des coordonnées, selon les droits attribués.
 
-## 3. Avantages pour l’établissement
+## Administration
 
-- Image moderne, sérieuse et cohérente sur l’ensemble des centres.
-- Autonomie de la direction sur les informations courantes (tarifs, dates, disponibilités, annonces, coordonnées, formations à la une) sans dépendance technique quotidienne.
-- Aucun remplacement risqué de la plateforme d’inscription déjà opérationnelle.
-- Maîtrise budgétaire grâce à une architecture sobre compatible avec des offres d’hébergement gratuites au démarrage.
+L'administration doit rester simple et permettre la mise à jour des informations des fiches existantes sans intervention dans le code. Elle ne doit pas permettre l'ajout de nouvelles formations sans décision explicite de la direction.
 
-## 4. Fonctionnalités administratives (Direction générale)
+Les données affichées publiquement doivent correspondre aux contenus validés et publiés. Les inscriptions confirmées ne doivent pas être confondues avec les simples clics de redirection.
 
-- Tableau de bord clair distinguant obligatoirement : **visites du site**, **clics sur « S’inscrire »** et **inscriptions confirmées** (affichées comme « données non disponibles » tant qu’aucune API autorisée n’est connectée).
-- Graphiques de tendance, filtres par période, comparaison entre deux périodes et export PDF mensuel.
-- Modification encadrée des formations avec flux brouillon, prévisualisation, publication et annulation.
-- Réglage du carrousel (sélection, ordre, cadence entre 15 et 20 secondes).
-- Gestion des annonces (brouillons privés et publications avec date de fin facultative), des coordonnées officielles et des liens d’inscription.
-- Historique immuable des modifications administratives.
+## Architecture technique
 
-## 5. Intégration avec la plateforme d’inscription existante
+- Frontend : React, TypeScript et Vite.
+- Hébergement : Cloudflare Pages.
+- Données et authentification : Supabase.
+- Dépôt de code : GitHub, branche de production site-vitrine.
 
-- **En Version 1** : redirection externe sécurisée depuis chaque bouton « S’inscrire » avec priorité au lien spécifique de la formation puis repli sur le lien général.
-- **Évolution ultérieure possible** : adaptateur prêt à recevoir une API officielle et documentée si le développeur de la plateforme existante autorise la récupération des inscriptions confirmées.
+## Éléments à confirmer avant toute diffusion commerciale
 
-## 6. Possibilités d’évolution (hors périmètre V1)
+- Tarifs et frais éventuels.
+- Dates de rentrée et disponibilités.
+- Conditions d'admission par formation.
+- URL externe officielle d'inscription.
+- Coûts du nom de domaine et des éventuels services tiers.
+- Modalités contractuelles, maintenance et évolutions.
 
-- **V2** : Espace apprenant (comptes, profils, documents, suivi).
-- **V3** : Cours en ligne (chapitres, vidéos, PDF, progression, exercices).
-- **V4** : Gestion pédagogique (enseignants, classes, emplois du temps, résultats).
-- **V5** : Services complémentaires (notifications, certificats numériques, paiements, rapports avancés).
-
-## 7. Coûts initiaux et récurrents (à renseigner)
-
-| Poste | Type | Montant estimatif (à compléter) |
-| --- | --- | --- |
-| Nom de domaine | Annuel | `[À renseigner]` |
-| Hébergement Cloudflare Pages | Mensuel / Annuel | `[Offre gratuite au démarrage — à confirmer]` |
-| Base Supabase PostgreSQL & Auth | Mensuel | `[Offre gratuite au démarrage — à confirmer]` |
-| Conception / intégration initiale V1 | Ponctuel | `[À renseigner]` |
-| Connexion données réelles & mise en ligne | Ponctuel | `[À renseigner]` |
-| Maintenance & évolutions futures | Optionnel | `[À renseigner]` |
-
-## 8. Phases de réalisation
-
-1. **Phase 1 — Site vitrine (réalisée en démonstration)** : design, navigation, carrousel, catalogue, centres, contact, redirections.
-2. **Phase 2 — Administration & préparation Supabase (réalisée en démonstration)** : tableau de bord, éditeurs encadrés, export PDF, scripts SQL et RLS.
-3. **Phase 3 — Connexion officielle & mise en production** : remplacement des données fictives, activation de Supabase Auth, configuration du domaine et retrait des accès temporaires.
-
-## 9. Limites de la première livraison
-
-- Les données affichées actuellement sont **fictives** et destinées à la démonstration.
-- Aucun compte apprenant, cours en ligne, paiement ou synchronisation réelle des inscriptions confirmées n’est inclus en V1.
-- Le formulaire de contact fonctionne en simulation locale tant que la base et le routage e-mail ne sont pas branchés.
-
-## 10. Responsabilités respectives
-
-- **Établissement** : propriété et gestion du nom de domaine, des comptes d’hébergement/base de données et des comptes administrateurs ; fourniture et validation des textes, tarifs, dates, photos officielles et URL d’inscription.
-- **Développeur** : mise en œuvre technique, respect des règles de sécurité, documentation, accompagnement au déploiement et retrait propre des accès temporaires après livraison.
+Ce document ne constitue ni une grille tarifaire ni un engagement contractuel.
