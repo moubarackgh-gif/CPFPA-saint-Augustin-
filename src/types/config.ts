@@ -1,5 +1,5 @@
-export type DataSourceMode = 'demo' | 'supabase';
-export type AppEnvironment = 'development' | 'demo' | 'production';
+export type DataSourceMode = 'supabase';
+export type AppEnvironment = 'development' | 'production';
 
 export interface FutureModuleFlags {
   learnerPortal: boolean; // Version 2
