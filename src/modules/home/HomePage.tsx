@@ -123,35 +123,11 @@ export function HomePage() {
   return (
     <>
       <HeroBanner institution={data.institution} />
-      <section className="bg-white border-b border-[var(--color-border)] py-8 md:py-12" aria-labelledby="find-training-title">
-        <div className="site-container space-y-5">
-          <div>
-            <p className="text-sm font-semibold text-[var(--color-accent-700)]">Votre projet</p>
-            <h2 id="find-training-title" className="font-display font-bold text-[var(--text-h2)] text-[var(--color-brand-950)]">Trouvez votre formation</h2>
-          </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-            {[
-              { label: 'Auto-école', category: 'Auto-école', description: 'Conduite et autonomie' },
-              { label: 'Délégué médical', category: 'Formation professionnelle', description: 'Parcours professionnel', search: 'Délégué médical' },
-              { label: 'Parascolaire', category: 'Parascolaire', description: 'Soutien et méthode' },
-              { label: 'Pré-formation', category: 'Préformation', description: 'Préparer la suite' },
-            ].filter(item => data.formations.some(f => f.category === item.category)).map(item => (
-              <Link key={item.label} to={APP_ROUTES.formations + '?categorie=' + encodeURIComponent(item.category) + ('search' in item ? '&q=' + encodeURIComponent(item.search ?? '') : '')}
-                className="group flex flex-col justify-between gap-2 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-page)] p-4 md:p-5 hover:border-[var(--color-brand-700)] hover:bg-[var(--color-brand-50)] transition-colors">
-                <span className="font-display font-bold text-[var(--color-brand-950)]">{item.label}</span>
-                <span className="text-sm text-[var(--color-text-secondary)]">{item.description}</span>
-                <ArrowRight className="w-4 h-4 text-[var(--color-brand-700)]" aria-hidden="true" />
-              </Link>
-            ))}
-          </div>
-          <Link to={APP_ROUTES.formations} className="inline-flex items-center gap-2 font-semibold text-[var(--color-brand-700)]">Voir toutes les formations <ArrowRight className="w-4 h-4" aria-hidden="true" /></Link>
-        </div>
-      </section>
+      <FeaturedCarousel formations={data.featured} centres={data.centres} />
       <WhyChooseUs items={data.advantages} />
       <CentresPreview centres={data.centres} formations={data.formations} />
       <AutoEcoleSpotlight formations={data.formations} />
       <InstitutionPreview institution={data.institution} />
-      <FeaturedCarousel formations={data.featured} centres={data.centres} />
       <AnnouncementsSection announcements={data.announcements} />
       {appConfig.showTestimonialsSection && (
         <TestimonialsSection testimonials={data.testimonials} />
