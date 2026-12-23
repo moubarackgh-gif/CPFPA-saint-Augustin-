@@ -10,7 +10,6 @@ export const APP_ROUTES = {
   institution: '/etablissement',
   contact: '/contact',
   directeurGeneral: '/directeurgénéral',
-  registrationDemo: '/inscription-demo',
 } as const;
 
 export const MAIN_NAV_ITEMS: NavItem[] = [
