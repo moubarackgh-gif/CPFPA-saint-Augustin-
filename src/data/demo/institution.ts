@@ -1,14 +1,14 @@
 import type { AdvantageItem, InstitutionInfo } from '../../types/domain';
 
 export const DEMO_INSTITUTION: InstitutionInfo = {
-  name: 'Institut Horizon Formation',
-  shortWordmark: 'Institut Horizon',
+  name: 'CPFPA SAINT AUGUSTIN',
+  shortWordmark: 'CPFPA SAINT AUGUSTIN',
   slogan: 'Développez vos compétences, construisez votre avenir.',
   heroSummary:
     "Établissement de formation multi-centres implanté à Cotonou, Porto-Novo et Abomey-Calavi. Des parcours pratiques en auto-école, délégation médicale, préformation, parascolaire et gestion professionnelle.",
   heroImageUrl: '/src/assets/images/hero_campus_horizon_1797911880069.jpg',
   heroImageAlt:
-    "Campus moderne de l'Institut Horizon Formation accueillant des apprenants dans la cour principale ensoleillée.",
+    "Campus de CPFPA Saint-Augustin accueillant des apprenants dans la cour principale ensoleillée.",
   mission:
     "Former des citoyens et professionnels immédiatement opérationnels grâce à un encadrement structuré, des équipements adaptés et un lien direct avec les réalités du terrain.",
   vision:
@@ -54,7 +54,7 @@ export const DEMO_INSTITUTION: InstitutionInfo = {
     hours: 'Lundi – Vendredi : 08h00 – 18h30 · Samedi : 08h30 – 13h00',
   },
   legalNotice:
-    "Mentions légales de démonstration : Institut Horizon Formation est une entité fictive créée pour cette maquette vitrine. Les adresses, numéros de téléphone, e-mails, tarifs et dates affichés sont purement illustratifs et devront être remplacés par les informations officielles avant mise en ligne.",
+    "Mentions légales de démonstration : les informations institutionnelles de CPFPA Saint-Augustin présentées sur cette maquette restent à confirmer avant publication. Les adresses, numéros de téléphone, e-mails, tarifs et dates affichés sont purement illustratifs et devront être remplacés par les informations officielles avant mise en ligne.",
   privacyPolicy:
     "Politique de confidentialité de démonstration : aucune donnée personnelle n'est transmise à un serveur externe dans cette première version. Le formulaire de contact simule l'envoi localement. Lors de la connexion à la plateforme d'inscription existante et à Supabase, les mentions de traitement et de conservation seront complétées.",
 };
