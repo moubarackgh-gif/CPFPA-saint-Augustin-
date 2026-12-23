@@ -1,8 +1,8 @@
-# Règles d'indexation — Institut Horizon Formation
+# Règles d'indexation — CPFPA Saint-Augustin
 User-agent: *
 Allow: /
+Disallow: /directeurgénéral
 Disallow: /administration
-Disallow: /inscription-demo
+Disallow: /administrations
 
-# Remplacer le domaine d'exemple avant mise en production officielle
-Sitemap: https://horizon-formation.example/sitemap.xml
+Sitemap: https://cpfpa-saint-augustin-site.pages.dev/sitemap.xml
