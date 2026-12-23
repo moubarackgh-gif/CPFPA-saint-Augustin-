@@ -10,6 +10,7 @@ export interface AdminFormationRow {
   short_description: string;
   full_description: string;
   duration: string;
+  duration_months: number;
   required_level: string;
   required_equipment: string;
   registration_fee_xof: number;
@@ -131,7 +132,7 @@ async function recordAudit(
 
 export async function listAdminFormations(): Promise<AdminFormationRow[]> {
   return adminRequest('formations', {
-    select: 'id,slug,title,short_description,full_description,duration,required_level,required_equipment,registration_fee_xof,uniform_fee_xof,additional_fees,admission_requirements,objectives,schedule_summary,certification_label,image_url,image_alt,tuition_label,next_session_date,registration_deadline,availability,registration_url,is_published,draft_payload,categories(label)',
+    select: 'id,slug,title,short_description,full_description,duration,duration_months,required_level,required_equipment,registration_fee_xof,uniform_fee_xof,additional_fees,admission_requirements,objectives,schedule_summary,certification_label,image_url,image_alt,tuition_label,next_session_date,registration_deadline,availability,registration_url,is_published,draft_payload,categories(label)',
     order: 'title.asc',
   }).then((rows: any[]) => rows.map((row) => ({
     ...row,
@@ -192,6 +193,7 @@ export async function publishFormation(
       image_url: fields.imageUrl ?? '',
       image_alt: fields.imageAlt ?? '',
       duration: fields.duration,
+      duration_months: fields.durationMonths,
       tuition_label: fields.tuitionLabel,
       next_session_date: fields.nextSessionDate,
       registration_deadline: fields.registrationDeadline,
