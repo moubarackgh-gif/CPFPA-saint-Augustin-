@@ -119,16 +119,16 @@ export function HomePage() {
     <>
       <HeroBanner institution={data.institution} />
       <FeaturedCarousel formations={data.featured} centres={data.centres} />
-      {data.advantages.length > 0 && <WhyChooseUs items={data.advantages} />}
+      {data.advantages.length > 0 && {data.advantages.length > 0 && <WhyChooseUs items={data.advantages} />}}
       <CentresPreview centres={data.centres} formations={data.formations} />
       <AutoEcoleSpotlight formations={data.formations} />
       <InstitutionPreview institution={data.institution} />
-      {data.announcements.length > 0 && <AnnouncementsSection announcements={data.announcements} />}
+      {data.announcements.length > 0 && {data.announcements.length > 0 && <AnnouncementsSection announcements={data.announcements} />}}
       {appConfig.showTestimonialsSection && data.testimonials.length > 0 && (
         <TestimonialsSection testimonials={data.testimonials} />
       )}
       <FinalCta />
-      {data.faq.length > 0 && <FaqSection items={data.faq} />}
+      {data.faq.length > 0 && {data.faq.length > 0 && <FaqSection items={data.faq} />}}
     </>
   );
 }
