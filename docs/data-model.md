@@ -1,26 +1,32 @@
-# Modèle de données — Institut Horizon Formation
+# Modèle de données — CPFPA Saint-Augustin
 
-Le schéma officiel PostgreSQL est défini dans `supabase/migrations/001_initial_schema.sql` et sécurisé par `supabase/migrations/002_rls_policies.sql`.
+## Principe
 
-## Entités de la Version 1
+Le site public lit ses contenus depuis le projet Supabase configuré. Les tables et champs disponibles en production doivent être vérifiés directement dans Supabase avant toute migration ou documentation détaillée. Les scripts SQL conservés dans ce dépôt correspondent à une base technique antérieure et ne doivent pas être considérés comme la référence unique du schéma actif.
 
-| Table | Rôle | Lecture publique | Écriture |
-| --- | --- | --- | --- |
-| `categories` | Catégories de formation (Auto-école, Pro, Préformation, Parascolaire) | Oui | Admin autorisé |
-| `centres` | Implantations physiques (Cotonou, Porto-Novo, Abomey-Calavi) | Uniquement `is_published = true` | Admin autorisé |
-| `formations` | Contenu publié + `draft_payload` JSONB séparé pour les brouillons | Uniquement `is_published = true` | Admin autorisé |
-| `formation_centres` | Relation N-N entre formations et centres | Oui | Admin autorisé |
-| `featured_formations` | Sélection, activation et ordre du carrousel | Uniquement `is_enabled = true` | Admin autorisé |
-| `announcements` | Annonces avec dates et statut `brouillon` / `publie` | Uniquement publiées et non expirées | Admin autorisé |
-| `site_settings` | Coordonnées officielles, cadence carrousel (15–20 s), lien général d’inscription | Oui | Admin autorisé |
-| `admin_profiles` | Rôles administratifs liés à `auth.users` (aucun mot de passe stocké) | Non (lecture de son propre profil) | Opération serveur uniquement |
-| `analytics_events` | Événements anonymes (`page_view`, `formation_view`, `registration_click`, `whatsapp_click`, `email_click`) | Non | Insertion publique ; lecture admin |
-| `audit_logs` | Historique immuable des modifications administratives | Non | Insertion et lecture admin uniquement (ni `UPDATE`, ni `DELETE`) |
+## Données utilisées par les services du site
 
-## Règles d’intégrité et de sécurité
+- formations : fiches de formation publiées, catégories, descriptions, durées, tarifs, dates, conditions et liens d'inscription.
+- categories : libellés de catégories associés aux formations.
+- centres : coordonnées et informations des centres publiés.
+- formation_centres : association entre formations et centres.
+- featured_formations : sélection et ordre des formations mises en avant.
+- institution_content : présentation, slogan, domaines de formation et coordonnées institutionnelles.
+- advantages : engagements ou avantages institutionnels publiés.
+- announcements : annonces publiques dont le statut et les dates autorisent l'affichage.
+- testimonials : témoignages publiables uniquement selon leur statut et le consentement enregistré.
+- faq_items : questions et réponses institutionnelles publiées.
+- site_settings : paramètres publics et coordonnées générales.
+- contact_messages : messages transmis par le formulaire de contact.
+- analytics_events : événements analytiques minimisés.
+- admin_profiles et audit_logs : éléments de contrôle et de suivi administratif, selon les règles d'accès appliquées en base.
 
-- **Aucun mot de passe métier** : l’authentification repose exclusivement sur `auth.users` de Supabase Auth.
-- **Validation des URL en base** : contraintes `CHECK` imposant le protocole `http://` ou `https://` sur `registration_url` et `general_registration_url`.
-- **Distinction brouillon / publié** : les modifications en cours d’une formation ou d’une annonce ne sont jamais exposées aux visiteurs publics.
-- **Journal d’audit immuable** : aucune politique RLS de modification ou de suppression n’est déclarée sur `audit_logs`.
-- **Non-élévation de privilèges** : aucune politique client `INSERT/UPDATE/DELETE` n’existe sur `admin_profiles`.
+Cette liste décrit les ressources appelées par le code applicatif ; elle ne remplace pas l'inspection du schéma réel dans Supabase.
+
+## Sécurité
+
+- L'authentification administrative repose sur Supabase Auth.
+- Les droits doivent être imposés par les politiques RLS côté base.
+- Les visiteurs publics ne doivent lire que les contenus autorisés et publiés.
+- Les clés secrètes et la clé service_role ne doivent jamais être exposées dans le frontend.
+- Les journaux d'audit et les données administratives ne doivent pas être accessibles publiquement.
