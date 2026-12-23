@@ -1,42 +1,82 @@
-# Institut Horizon Formation — Site vitrine & Administration (Version 1)
+# CPFPA Saint-Augustin — Site vitrine
 
-Application web modulaire destinée à présenter l’**Institut Horizon Formation**, ses formations (avec mise en avant prioritaire du pôle auto-école) et ses trois centres (Cotonou, Porto-Novo, Abomey-Calavi), tout en orientant les visiteurs vers la plateforme d’inscription existante et en offrant un espace d’administration privé prêt pour Supabase.
+Site vitrine public et espace privé de gestion du CPFPA Saint-Augustin. Le site présente l'établissement, les domaines de formation, le catalogue, les centres et les moyens de contact. Les inscriptions sont orientées vers les liens officiels configurés par l'établissement.
 
-## État actuel
+## Environnement de production
 
-- **Mode actif par défaut** : démonstration locale (`VITE_DATA_SOURCE=demo`). Toutes les données (tarifs, dates, coordonnées, témoignages, statistiques et journal d’audit) sont **fictives** et conservées localement dans le navigateur.
-- **Aucune dépendance payante obligatoire** : le site fonctionne de manière autonome dès l’installation.
-- **Intégrations préparées (non activées)** : Supabase PostgreSQL / Auth (`supabase/`), API externe d’inscriptions confirmées (`registrationRedirectService.ts`), et déploiement Cloudflare Pages (`public/_redirects`, `public/_headers`).
+- Dépôt : moubarackgh-gif/CPFPA-saint-Augustin-
+- Branche publiée : site-vitrine
+- Hébergement : Cloudflare Pages
+- Projet : cpfpa-saint-augustin-site
+- URL : https://cpfpa-saint-augustin-site.pages.dev
+- Compilation : npm run build
+- Dossier publié : dist
+- Node.js : 22
+- Source des données : Supabase
 
-## Démarrage rapide
+Chaque commit poussé sur site-vitrine déclenche un déploiement Cloudflare Pages. La branche main reste indépendante.
 
-```bash
-npm install
-npm run dev      # Développement local
-npm run lint     # Vérification TypeScript
-npm test         # Tests de non-régression
-npm run build    # Compilation de production (dist/)
-```
+## Fonctionnalités
 
-## Variables d’environnement
+- Accueil institutionnel et présentation de l'établissement.
+- Catalogue filtrable et fiches détaillées des formations.
+- Liste et fiches des centres.
+- Page établissement et domaines de formation.
+- Contact et redirection vers les liens d'inscription officiels.
+- Espace privé du Directeur général, protégé par Supabase Auth et les contrôles d'accès en base.
+- Gestion des contenus, annonces, coordonnées et statistiques selon les droits configurés.
 
-Copiez `.env.example` vers `.env` pour personnaliser l’environnement :
+Les données publiques proviennent de Supabase. En cas d'indisponibilité, le site signale une erreur plutôt que d'afficher des informations fictives.
 
-| Variable | Valeurs | Rôle |
-| --- | --- | --- |
-| `VITE_APP_ENV` | `development` \| `demo` \| `production` | Distingue l’environnement actif |
-| `VITE_DATA_SOURCE` | `demo` \| `supabase` | Sélectionne les dépôts de données |
-| `VITE_SUPABASE_URL` | URL HTTPS | Adresse publique du projet Supabase |
-| `VITE_SUPABASE_ANON_KEY` | Clé publique anon | Clé publique Supabase (jamais `service_role`) |
-| `VITE_REGISTRATION_PLATFORM_URL` | URL HTTPS | Lien général vers la plateforme d’inscription existante |
-| `VITE_SHOW_TESTIMONIALS` | `true` \| `false` | Active ou masque la section témoignages |
-| `VITE_CAROUSEL_INTERVAL_SECONDS` | `15` à `20` | Cadence par défaut du carrousel |
+## Installation et commandes
 
-## Documentation complète
+    npm install
+    npm run dev
+    npm run lint
+    npm test
+    npm run build
 
-- [`docs/architecture.md`](docs/architecture.md) — Organisation modulaire, dépendances et flux de données
-- [`docs/data-model.md`](docs/data-model.md) — Schéma PostgreSQL, relations et règles d’accès
-- [`docs/deployment.md`](docs/deployment.md) — Déploiement Cloudflare Pages, domaine, Supabase et transfert de propriété
-- [`docs/backup-restore.md`](docs/backup-restore.md) — Sauvegardes, restauration et retour arrière
-- [`docs/evolution.md`](docs/evolution.md) — Feuille de route (V2 à V5) et ajout sécurisé de futurs modules
-- [`docs/proposition-commerciale-base.md`](docs/proposition-commerciale-base.md) — Base Markdown pour le futur dossier de présentation client
+npm test vérifie les fonctions de validation des URL, e-mails, téléphones, liens WhatsApp, durée du carrousel et textes.
+
+## Variables d'environnement
+
+Copier .env.example vers .env et renseigner les valeurs de l'environnement :
+
+- VITE_APP_ENV : development ou production.
+- VITE_SUPABASE_URL : URL du projet Supabase.
+- VITE_SUPABASE_PUBLISHABLE_KEY : clé publique publishable Supabase.
+- VITE_REGISTRATION_PLATFORM_URL : URL HTTPS officielle d'inscription, si disponible.
+- VITE_SHOW_TESTIMONIALS : affiche ou masque les témoignages.
+- VITE_CAROUSEL_INTERVAL_SECONDS : durée de rotation du carrousel, bornée par la configuration applicative.
+- VITE_ANALYTICS_ENABLED : active ou désactive les événements analytiques.
+
+Ne jamais ajouter une clé service_role, un mot de passe ou un secret dans une variable VITE_ ou dans le dépôt.
+
+## Organisation
+
+- src/app : routes et configuration.
+- src/components : composants partagés.
+- src/modules : accueil, formations, centres, établissement, contact, administration et analytique.
+- src/repositories : accès aux données Supabase.
+- src/services : services métier.
+- src/utils : validation.
+- src/styles : styles et variables de design.
+- supabase/migrations : scripts SQL historiques à comparer au schéma de production avant toute réutilisation.
+- tests : vérifications automatisées des fonctions utilitaires.
+- docs : documentation technique.
+- public : ressources publiques, règles HTTP et sitemap.
+
+## Documentation
+
+- docs/DEPLOIEMENT.md : déploiement Cloudflare Pages.
+- docs/architecture.md : organisation technique.
+- docs/data-model.md : modèle de données historique.
+- docs/backup-restore.md : sauvegardes et restauration.
+- docs/evolution.md : règles de maintenance et évolutions.
+
+## Règles de maintenance
+
+- Ne pas remplacer les contenus réels par des données d'exemple.
+- Ne pas exécuter un ancien script SQL sur la base de production sans comparaison préalable et sauvegarde.
+- Ne pas modifier la bannière graphique officielle, le logo ou les contenus validés sans demande explicite.
+- Toute modification doit rester ciblée, être compilée et vérifiée avant publication.
