@@ -10,6 +10,7 @@ interface FaqSectionProps {
 }
 
 export function FaqSection({ items }: FaqSectionProps) {
+  if (items.length === 0) return null;
   return (
     <section className="site-section bg-white border-b border-[var(--color-border)]">
       <div className="site-container">
