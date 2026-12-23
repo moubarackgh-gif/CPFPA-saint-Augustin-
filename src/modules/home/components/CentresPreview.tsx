@@ -16,8 +16,8 @@ export function CentresPreview({ centres, formations }: CentresPreviewProps) {
       <div className="site-container space-y-10">
         <SectionHeader
           kicker="Nos centres"
-          title="Trois implantations accessibles pour vos études et votre conduite"
-          description="Choisissez le centre le plus proche de votre lieu de résidence ou de travail à Cotonou, Porto-Novo ou Abomey-Calavi."
+          title="Nos sites de formation"
+          description="Retrouvez les sites du CPFPA Saint-Augustin et renseignez-vous sur les formations disponibles."
           action={
             <LinkButton to={APP_ROUTES.centres} variant="secondary" size="md">
               <span>Voir tous les centres</span>
