@@ -37,6 +37,19 @@ const tonePalette = {
  * (Cotonou, Porto-Novo, Abomey-Calavi), garantissant un rendu net et autonome.
  */
 export function CentreArtwork({ centre, className = '' }: CentreArtworkProps) {
+  if (centre.slug === 'bawe') {
+    return (
+      <div className={`relative overflow-hidden select-none ${className}`} role="img" aria-label="Photo du centre SAINT AUGUSTIN DE BAWE à Parakou – Bawe">
+        <img
+          src="https://i.ibb.co/ZpC9B7rx/Gemini-Generated-Image-b165cf6f8aabc772-4.jpg"
+          alt="SAINT AUGUSTIN DE BAWE – Parakou, Bawe"
+          className="w-full h-full object-cover"
+          loading="lazy"
+        />
+      </div>
+    );
+  }
+
   const palette = tonePalette[centre.accentTone];
   const gradientId = `grad-${centre.id}`;
 
