@@ -17,13 +17,13 @@ function normalize(value: string): string {
 export function CentresPreview({ centres, formations }: CentresPreviewProps) {
   const featuredCentres = centres
     .filter((centre) => {
-      const location = normalize(`${centre.city} ${centre.name}`);
-      return location.includes('parakou') || location.includes('kandi');
+      const location = normalize(`${centre.city} ${centre.name} ${centre.district}`);
+      return location.includes('parakou') || location.includes('bawe');
     })
     .sort((a, b) => {
       const priority = (centre: TrainingCentre) => {
-        const location = normalize(`${centre.city} ${centre.name}`);
-        return location.includes('parakou') ? 0 : 1;
+        const location = normalize(`${centre.city} ${centre.name} ${centre.district}`);
+        return location.includes('parakou') && centre.isMainCampus ? 0 : 1;
       };
       return priority(a) - priority(b);
     })
@@ -35,7 +35,7 @@ export function CentresPreview({ centres, formations }: CentresPreviewProps) {
         <SectionHeader
           kicker="Nos centres"
           title="Nos sites de formation"
-          description="Retrouvez notre siège principal à Parakou et notre centre secondaire à Kandi."
+          description="Retrouvez notre siège principal à Parakou et notre centre secondaire à Bawe."
           action={
             <LinkButton to={APP_ROUTES.centres} variant="secondary" size="md">
               <span>Voir tous les centres</span>
