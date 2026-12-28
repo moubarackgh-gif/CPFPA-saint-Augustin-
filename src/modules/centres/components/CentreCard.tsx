@@ -11,13 +11,13 @@ interface CentreCardProps {
 
 export function CentreCard({ centre, formations }: CentreCardProps) {
   const centreFormations = formations.filter((item) => item.centreIds.includes(centre.id));
-  const isBawe = centre.slug === 'bawe';
+  const hasBeninBorder = centre.slug === 'bawe' || centre.slug === 'parakou';
 
   return (
     <article className="bg-white border border-[var(--color-border)] rounded-[var(--radius-lg)] overflow-hidden shadow-[var(--shadow-card)] flex flex-col h-full">
       <div
         className="aspect-[16/9]"
-        style={isBawe ? {
+        style={hasBeninBorder ? {
           padding: '3px',
           background: 'linear-gradient(90deg, #008751 0 33.33%, #FCD116 33.33% 66.66%, #E8112D 66.66% 100%)',
         } : undefined}
