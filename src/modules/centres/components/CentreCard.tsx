@@ -11,10 +11,17 @@ interface CentreCardProps {
 
 export function CentreCard({ centre, formations }: CentreCardProps) {
   const centreFormations = formations.filter((item) => item.centreIds.includes(centre.id));
+  const isBawe = centre.slug === 'bawe';
 
   return (
     <article className="bg-white border border-[var(--color-border)] rounded-[var(--radius-lg)] overflow-hidden shadow-[var(--shadow-card)] flex flex-col h-full">
-      <div className="aspect-[16/9]">
+      <div
+        className="aspect-[16/9]"
+        style={isBawe ? {
+          padding: '3px',
+          background: 'linear-gradient(90deg, #008751 0 33.33%, #FCD116 33.33% 66.66%, #E8112D 66.66% 100%)',
+        } : undefined}
+      >
         <CentreArtwork centre={centre} className="w-full h-full" />
       </div>
 
@@ -22,7 +29,7 @@ export function CentreCard({ centre, formations }: CentreCardProps) {
         <div className="space-y-3">
           <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--color-accent-700)]">
             <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>{centre.city}</span>
+            <span>{centre.city}{centre.district ? ` – ${centre.district}` : ''}</span>
             {centre.isMainCampus && (
               <>
                 <span aria-hidden="true" className="text-[var(--color-border-strong)]">·</span>
