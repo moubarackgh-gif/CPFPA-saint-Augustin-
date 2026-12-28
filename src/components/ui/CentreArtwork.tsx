@@ -37,12 +37,17 @@ const tonePalette = {
  * (Cotonou, Porto-Novo, Abomey-Calavi), garantissant un rendu net et autonome.
  */
 export function CentreArtwork({ centre, className = '' }: CentreArtworkProps) {
-  if (centre.slug === 'bawe') {
+  if (centre.slug === 'bawe' || centre.slug === 'parakou') {
+    const isBawe = centre.slug === 'bawe';
     return (
-      <div className={`relative overflow-hidden select-none ${className}`} role="img" aria-label="Photo du centre SAINT AUGUSTIN DE BAWE à Parakou – Bawe">
+      <div
+        className={`relative overflow-hidden select-none ${className}`}
+        role="img"
+        aria-label={isBawe ? "Photo du centre SAINT AUGUSTIN DE BAWE à Parakou – Bawe" : "Photo du centre SAINT AUGUSTIN: PARAKOU à Banikanni"}
+      >
         <img
-          src="https://i.ibb.co/9zGmtzR/Gemini-Generated-Image-b165cf6f8aabc772-2.jpg"
-          alt="SAINT AUGUSTIN DE BAWE – Parakou, Bawe"
+          src={isBawe ? "https://i.ibb.co/9zGmtzR/Gemini-Generated-Image-b165cf6f8aabc772-2.jpg" : "https://i.ibb.co/j9pspbX5/Gemini-Generated-Image-b165cf6f8aabc772.jpg"}
+          alt={isBawe ? "SAINT AUGUSTIN DE BAWE – Parakou, Bawe" : "SAINT AUGUSTIN: PARAKOU – Banikanni"}
           className="w-full h-full object-cover"
           loading="lazy"
         />
