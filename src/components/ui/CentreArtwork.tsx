@@ -37,17 +37,31 @@ const tonePalette = {
  * (Cotonou, Porto-Novo, Abomey-Calavi), garantissant un rendu net et autonome.
  */
 export function CentreArtwork({ centre, className = '' }: CentreArtworkProps) {
-  if (centre.slug === 'bawe' || centre.slug === 'parakou') {
-    const isBawe = centre.slug === 'bawe';
+  if (['bawe', 'parakou', 'savalou'].includes(centre.slug)) {
+    const imageByCentre = {
+      bawe: {
+        src: "https://i.ibb.co/9zGmtzR/Gemini-Generated-Image-b165cf6f8aabc772-2.jpg",
+        alt: "SAINT AUGUSTIN DE BAWE – Parakou, Bawe",
+      },
+      parakou: {
+        src: "https://i.ibb.co/j9pspbX5/Gemini-Generated-Image-b165cf6f8aabc772.jpg",
+        alt: "SAINT AUGUSTIN: PARAKOU – Banikanni",
+      },
+      savalou: {
+        src: "https://i.ibb.co/ZpC9B7rx/Gemini-Generated-Image-b165cf6f8aabc772-4.jpg",
+        alt: "SAINT AUGUSTIN DE SAVALOU – Savalou, M",
+      },
+    } as const;
+    const image = imageByCentre[centre.slug as keyof typeof imageByCentre];
     return (
       <div
         className={`relative overflow-hidden select-none ${className}`}
         role="img"
-        aria-label={isBawe ? "Photo du centre SAINT AUGUSTIN DE BAWE à Parakou – Bawe" : "Photo du centre SAINT AUGUSTIN: PARAKOU à Banikanni"}
+        aria-label={`Photo du centre ${image.alt}`}
       >
         <img
-          src={isBawe ? "https://i.ibb.co/9zGmtzR/Gemini-Generated-Image-b165cf6f8aabc772-2.jpg" : "https://i.ibb.co/j9pspbX5/Gemini-Generated-Image-b165cf6f8aabc772.jpg"}
-          alt={isBawe ? "SAINT AUGUSTIN DE BAWE – Parakou, Bawe" : "SAINT AUGUSTIN: PARAKOU – Banikanni"}
+          src={image.src}
+          alt={image.alt}
           className="w-full h-full object-cover"
           loading="lazy"
         />
