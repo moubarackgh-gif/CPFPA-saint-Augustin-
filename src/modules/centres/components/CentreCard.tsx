@@ -11,7 +11,7 @@ interface CentreCardProps {
 
 export function CentreCard({ centre, formations }: CentreCardProps) {
   const centreFormations = formations.filter((item) => item.centreIds.includes(centre.id));
-  const hasBeninBorder = ['bawe', 'parakou', 'savalou'].includes(centre.slug);
+  const hasBeninBorder = ['bawe', 'parakou', 'savalou', 'banikoara'].includes(centre.slug);
 
   return (
     <article className="bg-white border border-[var(--color-border)] rounded-[var(--radius-lg)] overflow-hidden shadow-[var(--shadow-card)] flex flex-col h-full">
