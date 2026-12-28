@@ -37,7 +37,7 @@ const tonePalette = {
  * (Cotonou, Porto-Novo, Abomey-Calavi), garantissant un rendu net et autonome.
  */
 export function CentreArtwork({ centre, className = '' }: CentreArtworkProps) {
-  if (['bawe', 'parakou', 'savalou'].includes(centre.slug)) {
+  if (['bawe', 'parakou', 'savalou', 'banikoara'].includes(centre.slug)) {
     const imageByCentre = {
       bawe: {
         src: "https://i.ibb.co/9zGmtzR/Gemini-Generated-Image-b165cf6f8aabc772-2.jpg",
@@ -50,6 +50,10 @@ export function CentreArtwork({ centre, className = '' }: CentreArtworkProps) {
       savalou: {
         src: "https://i.ibb.co/ZpC9B7rx/Gemini-Generated-Image-b165cf6f8aabc772-4.jpg",
         alt: "SAINT AUGUSTIN DE SAVALOU – Savalou, M",
+      },
+      banikoara: {
+        src: "https://i.ibb.co/YF4pgV33/Gemini-Generated-Image-b165cf6f8aabc772-1.jpg",
+        alt: "SAINT AUGUSTIN DE BANIKOARA – Banikoara",
       },
     } as const;
     const image = imageByCentre[centre.slug as keyof typeof imageByCentre];
