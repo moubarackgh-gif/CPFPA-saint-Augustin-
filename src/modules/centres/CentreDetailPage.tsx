@@ -189,8 +189,8 @@ export function CentreDetailPage() {
                 >
                   S'inscrire dans ce centre
                 </LinkButton>
-                <LinkButton to={APP_ROUTES.contact} variant="secondary" size="md" className="w-full">
-                  Contacter le secrétariat
+                <LinkButton to={APP_ROUTES.assistant} variant="secondary" size="md" className="w-full">
+                  Poser une question à l’assistant
                 </LinkButton>
               </div>
             </aside>
