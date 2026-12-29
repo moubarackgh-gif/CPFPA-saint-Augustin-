@@ -3,19 +3,16 @@ import { useEffect, useState } from 'react';
 import { APP_ROUTES } from '../../app/routes';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { trackEvent } from '../analytics/analyticsService';
-import { buildOfficialWhatsappContactUrl } from '../integrations/shareService';
 import { centreService } from '../../services/centreService';
 import { contentService } from '../../services/contentService';
 import type { InstitutionInfo, TrainingCentre } from '../../types/domain';
 import { Breadcrumb } from '../../components/ui/Breadcrumb';
 
-const WHATSAPP_TOPIC = 'vos formations, les conditions d’inscription et les tarifs';
-
 export function ContactPage() {
   useDocumentMeta({
     title: 'Contact — CPFPA Saint-Augustin',
     description:
-      'Contactez directement le CPFPA Saint-Augustin sur WhatsApp pour vos questions sur les formations, les admissions et les centres.',
+      'Échangez avec l’assistant virtuel du CPFPA Saint-Augustin pour vos questions sur les formations, les admissions et les centres.',
   });
 
   const [institution, setInstitution] = useState<InstitutionInfo | null>(null);
@@ -33,10 +30,6 @@ export function ContactPage() {
     return () => { active = false; };
   }, []);
 
-  const whatsappUrl = institution
-    ? buildOfficialWhatsappContactUrl(institution.contact.whatsapp, WHATSAPP_TOPIC)
-    : '';
-
   return (
     <>
       <section className="bg-[var(--color-brand-900)] text-white py-12 md:py-16">
@@ -52,7 +45,7 @@ export function ContactPage() {
             Contact et orientation
           </h1>
           <p className="mt-3 text-base text-[var(--color-text-inverse-muted)] max-w-[65ch]">
-            Une question sur nos formations, les admissions ou nos centres ? Écrivez directement à notre établissement sur WhatsApp.
+            Une question sur nos formations, les admissions ou nos centres ? Notre assistant virtuel vous guide et vous apporte les informations disponibles.
           </p>
         </div>
       </section>
@@ -61,35 +54,27 @@ export function ContactPage() {
         <div className="site-container space-y-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-7 bg-white border border-[var(--color-border)] rounded-[var(--radius-lg)] p-6 md:p-8 shadow-[var(--shadow-card)] space-y-5">
-              <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#25D366]/10 text-[#168A43]">
+              <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[var(--color-brand-50)] text-[var(--color-brand-900)]">
                 <MessageCircle className="w-6 h-6" aria-hidden="true" />
               </div>
               <div className="space-y-2">
                 <h2 className="font-display font-bold text-2xl text-[var(--color-brand-950)]">
-                  Écrire à l’établissement
+                  Discuter avec l’assistant CPFPA
                 </h2>
                 <p className="text-sm leading-relaxed text-[var(--color-text-secondary)] max-w-xl">
-                  Contactez-nous directement sur WhatsApp. Un message est déjà préparé pour vous : vous pourrez le compléter ou le modifier avant de l’envoyer.
+                  Posez votre question directement au bot : il vous renseigne sur les formations, les tarifs publiés, les conditions d’admission et les centres.
                 </p>
               </div>
-              {institution ? (
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => trackEvent('whatsapp_click', { path: '/contact' })}
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[#25D366] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1EBD5A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#25D366]"
-                >
-                  <MessageCircle className="w-5 h-5" aria-hidden="true" />
-                  Contacter l’établissement sur WhatsApp
-                </a>
-              ) : (
-                <p role="status" className="text-sm text-[var(--color-text-muted)]">
-                  Chargement des coordonnées officielles…
-                </p>
-              )}
+              <a
+                href={APP_ROUTES.assistant}
+                onClick={() => trackEvent('assistant_open', { path: '/contact' })}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-brand-900)] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent-600)]"
+              >
+                <MessageCircle className="w-5 h-5" aria-hidden="true" />
+                Poser une question à l’assistant
+              </a>
               <p className="text-xs text-[var(--color-text-muted)]">
-                Le message ne sera envoyé qu’après votre validation dans WhatsApp.
+                L’assistant répond à partir des informations officielles publiées par l’établissement.
               </p>
             </div>
 
@@ -114,15 +99,7 @@ export function ContactPage() {
                     </li>
                     <li className="flex items-center gap-3">
                       <MessageCircle className="w-4 h-4 shrink-0 text-[var(--color-accent-600)]" aria-hidden="true" />
-                      <a
-                        href={whatsappUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={() => trackEvent('whatsapp_click', { path: '/contact' })}
-                        className="tabular-nums hover:text-[var(--color-brand-900)]"
-                      >
-                        WhatsApp : {institution.contact.whatsapp}
-                      </a>
+                      <span className="tabular-nums">WhatsApp : {institution.contact.whatsapp}</span>
                     </li>
                     <li className="flex items-center gap-3">
                       <Mail className="w-4 h-4 shrink-0 text-[var(--color-accent-600)]" aria-hidden="true" />
