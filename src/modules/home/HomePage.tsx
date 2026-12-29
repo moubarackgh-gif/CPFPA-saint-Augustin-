@@ -125,7 +125,7 @@ export function HomePage() {
       {appConfig.showTestimonialsSection && data.testimonials.length > 0 && (
         <TestimonialsSection testimonials={data.testimonials} />
       )}
-      <FinalCta />
+      <FinalCta whatsappHref={data.institution.contact.whatsappHref} />
       {data.faq.length > 0 && <FaqSection items={data.faq} />}
       <InstitutionEventsSection />
     </>
