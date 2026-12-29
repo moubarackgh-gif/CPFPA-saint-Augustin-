@@ -5,7 +5,6 @@ import { APP_ROUTES } from '../../app/routes';
 import { trackEvent } from '../../modules/analytics/analyticsService';
 import { contentService } from '../../services/contentService';
 import type { InstitutionInfo } from '../../types/domain';
-import { buildWhatsappHref } from '../../utils/validation';
 
 type LegalModalType = 'legal' | 'privacy' | null;
 
@@ -24,7 +23,6 @@ export function Footer() {
 
   const name = institution?.name ?? 'CPFPA SAINT AUGUSTIN';
   const contact = institution?.contact;
-  const whatsappHref = buildWhatsappHref(contact?.whatsapp ?? '');
 
   return (
     <footer className="bg-[var(--color-brand-950)] text-[var(--color-text-inverse-muted)] border-t border-white/10">
@@ -44,7 +42,7 @@ export function Footer() {
             <ul className="space-y-3 text-sm">
               {contact?.address && <li className="flex items-start gap-3"><MapPin className="w-4 h-4 mt-0.5 shrink-0 text-[#f6be86]" aria-hidden="true" /><span>{contact.address}</span></li>}
               {contact?.phone && <li className="flex items-center gap-3"><Phone className="w-4 h-4 shrink-0 text-[#f6be86]" aria-hidden="true" /><a href={`tel:${contact.phone.replace(/\s+/g, '')}`} className="hover:text-white transition-colors tabular-nums">{contact.phone}</a></li>}
-              {contact?.whatsapp && <li className="flex items-center gap-3"><MessageCircle className="w-4 h-4 shrink-0 text-[#f6be86]" aria-hidden="true" /><a href={whatsappHref} target="_blank" rel="noreferrer" onClick={() => trackEvent('whatsapp_click', { path: window.location.pathname })} className="hover:text-white transition-colors tabular-nums">WhatsApp : {contact.whatsapp}</a></li>}
+              {contact?.whatsapp && <li className="flex items-center gap-3"><MessageCircle className="w-4 h-4 shrink-0 text-[#f6be86]" aria-hidden="true" /><Link to={APP_ROUTES.assistant} onClick={() => trackEvent('assistant_open', { path: window.location.pathname })} className="hover:text-white transition-colors">Poser une question à l’assistant</Link></li>}
               {contact?.email && <li className="flex items-center gap-3"><Mail className="w-4 h-4 shrink-0 text-[#f6be86]" aria-hidden="true" /><a href={`mailto:${contact.email}`} onClick={() => trackEvent('email_click', { path: window.location.pathname })} className="hover:text-white transition-colors">{contact.email}</a></li>}
             </ul>
           </div>
