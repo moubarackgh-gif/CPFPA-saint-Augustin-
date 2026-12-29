@@ -10,6 +10,7 @@ export const APP_ROUTES = {
   centreDetail: (slug: string) => `/centres/${slug}`,
   institution: '/etablissement',
   contact: '/contact',
+  assistant: '/assistant',
   directeurGeneral: '/directeurgénéral',
 } as const;
 
