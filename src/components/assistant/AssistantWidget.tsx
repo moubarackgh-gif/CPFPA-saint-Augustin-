@@ -1,5 +1,6 @@
 import { Bot, Send, Sparkles, UserRound, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const API = 'https://cpfpa-assistant-api.moubarackgh.workers.dev';
 type Message = { id: number; role: 'user' | 'assistant'; content: string };
@@ -20,13 +21,20 @@ function MessageContent({ content }: { content: string }) {
 }
 
 export function AssistantWidget() {
-  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const fullPage = pathname === '/assistant';
+  const [open, setOpen] = useState(fullPage);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [messages, setMessages] = useState<Message[]>([{ id: 1, role: 'assistant', content: WELCOME }]);
   const nextId = useRef(2);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setOpen(fullPage);
+  }, [fullPage]);
 
   useEffect(() => {
     if (open) {
@@ -67,7 +75,7 @@ export function AssistantWidget() {
   return (
     <>
       {open && (
-        <section aria-label="Assistant virtuel du CPFPA" className="fixed inset-0 z-[60] flex h-[100dvh] min-h-0 w-screen max-w-none flex-col overflow-hidden border-0 bg-white shadow-none sm:inset-auto sm:bottom-24 sm:right-4 sm:h-[min(70vh,620px)] sm:w-[calc(100vw-2rem)] sm:max-w-[400px] sm:rounded-2xl sm:border sm:border-[var(--color-border)] sm:shadow-2xl">
+        <section aria-label="Assistant virtuel du CPFPA" className={fullPage ? 'fixed inset-0 z-[60] flex h-[100dvh] min-h-0 w-screen max-w-none flex-col overflow-hidden border-0 bg-white shadow-none' : 'fixed inset-0 z-[60] flex h-[100dvh] min-h-0 w-screen max-w-none flex-col overflow-hidden border-0 bg-white shadow-none sm:inset-auto sm:bottom-24 sm:right-4 sm:h-[min(70vh,620px)] sm:w-[calc(100vw-2rem)] sm:max-w-[400px] sm:rounded-2xl sm:border sm:border-[var(--color-border)] sm:shadow-2xl'}>
           <header className="flex shrink-0 items-center justify-between gap-3 bg-[var(--color-brand-950)] px-4 py-4 pt-[max(1rem,env(safe-area-inset-top))] text-white sm:pt-4">
             <div className="flex min-w-0 items-center gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15"><Bot className="h-6 w-6" aria-hidden="true" /></span>
@@ -76,7 +84,7 @@ export function AssistantWidget() {
                 <p className="text-xs text-white/75">Informations officielles · En ligne</p>
               </div>
             </div>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Fermer l’assistant" className="rounded-full p-2 text-white/80 transition hover:bg-white/10 hover:text-white"><X className="h-5 w-5" aria-hidden="true" /></button>
+            <button type="button" onClick={() => { if (fullPage) navigate('/'); else setOpen(false); }} aria-label="Fermer l’assistant" className="rounded-full p-2 text-white/80 transition hover:bg-white/10 hover:text-white"><X className="h-5 w-5" aria-hidden="true" /></button>
           </header>
 
           <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain bg-slate-50 px-3 py-4 sm:px-4">
@@ -102,7 +110,7 @@ export function AssistantWidget() {
           <p className="bg-white px-3 pb-2 text-center text-[10px] text-slate-400">Pour une situation particulière, vous pouvez contacter directement le secrétariat.</p>
         </section>
       )}
-      {!open && <button type="button" onClick={() => setOpen(true)} aria-label="Ouvrir l’assistant CPFPA" aria-expanded={false} title="Discuter avec l’assistant CPFPA" className="fixed bottom-5 right-5 z-50 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-brand-900)] text-white shadow-lg transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent-600)] sm:right-6">
+      {!open && !fullPage && <button type="button" onClick={() => setOpen(true)} aria-label="Ouvrir l’assistant CPFPA" aria-expanded={false} title="Discuter avec l’assistant CPFPA" className="fixed bottom-5 right-5 z-50 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-brand-900)] text-white shadow-lg transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent-600)] sm:right-6">
         <Bot className="h-7 w-7" aria-hidden="true" />
       </button>}
     </>
