@@ -67,8 +67,8 @@ export function AssistantWidget() {
   return (
     <>
       {open && (
-        <section aria-label="Assistant virtuel du CPFPA" className="fixed bottom-24 right-4 z-50 flex h-[min(70vh,620px)] w-[calc(100vw-2rem)] max-w-[400px] flex-col overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white shadow-2xl sm:right-6">
-          <header className="flex items-center justify-between gap-3 bg-[var(--color-brand-950)] px-4 py-4 text-white">
+        <section aria-label="Assistant virtuel du CPFPA" className="fixed inset-0 z-[60] flex h-[100dvh] min-h-0 w-screen max-w-none flex-col overflow-hidden border-0 bg-white shadow-none sm:inset-auto sm:bottom-24 sm:right-4 sm:h-[min(70vh,620px)] sm:w-[calc(100vw-2rem)] sm:max-w-[400px] sm:rounded-2xl sm:border sm:border-[var(--color-border)] sm:shadow-2xl">
+          <header className="flex shrink-0 items-center justify-between gap-3 bg-[var(--color-brand-950)] px-4 py-4 pt-[max(1rem,env(safe-area-inset-top))] text-white sm:pt-4">
             <div className="flex min-w-0 items-center gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15"><Bot className="h-6 w-6" aria-hidden="true" /></span>
               <div className="min-w-0">
@@ -79,7 +79,7 @@ export function AssistantWidget() {
             <button type="button" onClick={() => setOpen(false)} aria-label="Fermer l’assistant" className="rounded-full p-2 text-white/80 transition hover:bg-white/10 hover:text-white"><X className="h-5 w-5" aria-hidden="true" /></button>
           </header>
 
-          <div className="flex-1 space-y-4 overflow-y-auto bg-slate-50 px-3 py-4 sm:px-4">
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain bg-slate-50 px-3 py-4 sm:px-4">
             <div className="flex items-center justify-center gap-1.5 text-[10px] text-slate-500"><Sparkles className="h-3 w-3" aria-hidden="true" />Réponses basées sur les informations publiées par l’établissement</div>
             {messages.map((message) => (
               <div key={message.id} className={'flex items-end gap-2 ' + (message.role === 'user' ? 'justify-end' : 'justify-start')}>
@@ -95,16 +95,16 @@ export function AssistantWidget() {
             <div ref={bottomRef} />
           </div>
 
-          <form onSubmit={(event) => { event.preventDefault(); void sendMessage(draft); }} className="flex items-center gap-2 border-t border-slate-200 bg-white p-3">
+          <form onSubmit={(event) => { event.preventDefault(); void sendMessage(draft); }} className="flex shrink-0 items-center gap-2 border-t border-slate-200 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <input ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Écrivez votre question…" maxLength={1200} aria-label="Votre question" className="min-w-0 flex-1 rounded-full border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[var(--color-accent-600)] focus:ring-2 focus:ring-amber-100" />
             <button type="submit" disabled={busy || !draft.trim()} aria-label="Envoyer le message" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-900)] text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"><Send className="h-4 w-4" aria-hidden="true" /></button>
           </form>
           <p className="bg-white px-3 pb-2 text-center text-[10px] text-slate-400">Pour une situation particulière, vous pouvez contacter directement le secrétariat.</p>
         </section>
       )}
-      <button type="button" onClick={() => setOpen((value) => !value)} aria-label={open ? 'Fermer l’assistant CPFPA' : 'Ouvrir l’assistant CPFPA'} aria-expanded={open} title="Discuter avec l’assistant CPFPA" className="fixed bottom-5 right-5 z-50 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-brand-900)] text-white shadow-lg transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent-600)] sm:right-6">
-        {open ? <X className="h-6 w-6" aria-hidden="true" /> : <Bot className="h-7 w-7" aria-hidden="true" />}
-      </button>
+      {!open && <button type="button" onClick={() => setOpen(true)} aria-label="Ouvrir l’assistant CPFPA" aria-expanded={false} title="Discuter avec l’assistant CPFPA" className="fixed bottom-5 right-5 z-50 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-brand-900)] text-white shadow-lg transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent-600)] sm:right-6">
+        <Bot className="h-7 w-7" aria-hidden="true" />
+      </button>}
     </>
   );
 }
