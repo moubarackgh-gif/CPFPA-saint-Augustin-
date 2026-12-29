@@ -278,12 +278,12 @@ export function FormationDetailPage() {
                   {formation.category === 'Auto-école' ? 'Demander les modalités' : "S'inscrire à cette formation"}
                 </LinkButton>
                 <LinkButton
-                  to={APP_ROUTES.contact}
+                  to={APP_ROUTES.assistant}
                   variant="secondary"
                   size="md"
                   className="w-full"
                 >
-                  Poser une question
+                  Poser une question à l’assistant
                 </LinkButton>
               </div>
 
