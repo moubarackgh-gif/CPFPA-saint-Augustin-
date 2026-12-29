@@ -96,6 +96,7 @@ export function AppRouter() {
               <Route path="/centres/:slug" element={<CentreDetailPage />} />
               <Route path={APP_ROUTES.institution} element={<InstitutionPage />} />
               <Route path={APP_ROUTES.contact} element={<ContactPage />} />
+              <Route path={APP_ROUTES.assistant} element={<div className="min-h-screen bg-white" aria-label="Assistant CPFPA" />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
