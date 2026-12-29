@@ -15,11 +15,11 @@ export function SiteLayout() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--color-bg-page)] text-[var(--color-text-primary)]">
-      <Header />
+      {pathname !== '/assistant' && <Header />}
       <main className="flex-1">
         <Outlet />
       </main>
-      <Footer />
+      {pathname !== '/assistant' && <Footer />}
       <AssistantWidget />
     </div>
   );
