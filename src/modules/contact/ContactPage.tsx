@@ -1,5 +1,6 @@
 import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { APP_ROUTES } from '../../app/routes';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { trackEvent } from '../analytics/analyticsService';
@@ -65,14 +66,14 @@ export function ContactPage() {
                   Posez votre question directement au bot : il vous renseigne sur les formations, les tarifs publiés, les conditions d’admission et les centres.
                 </p>
               </div>
-              <a
-                href={APP_ROUTES.assistant}
+              <Link
+                to={APP_ROUTES.assistant}
                 onClick={() => trackEvent('assistant_open', { path: '/contact' })}
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-brand-900)] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent-600)]"
               >
                 <MessageCircle className="w-5 h-5" aria-hidden="true" />
                 Poser une question à l’assistant
-              </a>
+              </Link>
               <p className="text-xs text-[var(--color-text-muted)]">
                 L’assistant répond à partir des informations officielles publiées par l’établissement.
               </p>
