@@ -1,4 +1,4 @@
-import { ArrowRight, GraduationCap } from 'lucide-react';
+import { ArrowRight, GraduationCap, Phone } from 'lucide-react';
 import { APP_ROUTES } from '../../../app/routes';
 import type { InstitutionInfo } from '../../../types/domain';
 import { LinkButton } from '../../../components/ui/Button';
@@ -27,6 +27,13 @@ export function HeroBanner({ institution }: HeroBannerProps) {
           <h1 className="font-display font-bold leading-[1.08] tracking-tight text-[clamp(2.15rem,4.5vw,3.8rem)] text-white">
             {institution.slogan}
           </h1>
+          <a
+            href="tel:+22966201727"
+            className="inline-flex w-fit items-center gap-2 text-sm sm:text-base font-semibold text-white/95 transition-colors hover:text-[#ffcf70]"
+          >
+            <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Contact officiel : +229 66 20 17 27</span>
+          </a>
           <p className="text-base sm:text-lg leading-relaxed text-white/90 max-w-[55ch]">
             {institution.heroSummary}
           </p>
